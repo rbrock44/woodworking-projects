@@ -49,7 +49,9 @@ This is an angular frontend, prerendered to static pages at build time (one per 
 ## 🛠 Technologies
 
 - Framework: `Angular 22` (static prerendering via `@angular/ssr`)
-- Testing: `Vitest`
+- Language: `TypeScript 6`
+- Testing: `Vitest 5`
+- Runtime: `Node 24`
 - Deployment: `GitHub Pages`
 
 ---
