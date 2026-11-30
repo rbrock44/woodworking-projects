@@ -9,6 +9,9 @@ updates:
       # Angular names the TypeScript it supports, so a new major waits for the Angular release that takes it
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # Types track the Node runtime pinned in .nvmrc, so a new major waits for that bump
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       # Angular's packages move together, so one pull request per release
       angular:
