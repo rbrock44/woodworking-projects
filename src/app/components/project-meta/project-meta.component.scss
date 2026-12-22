@@ -1,28 +1,104 @@
-// The app's paragraph look, which these had when they sat in its template
-p {
-  margin: var(--space-1) var(--space-2);
-  text-align: center;
+// Everything hangs off one fixed left edge. Nothing is centred, so nothing shifts
+// as a name or description changes length.
+.project-meta {
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-4);
+  text-align: left;
+}
+
+// A fixed gutter for the year stamp and one column for everything else. A grid, not a wrapping flex row:
+// a long name wraps its own text inside the column instead of dropping onto a line of its own, so the
+// title, the built line and the description all start at the same x on every project.
+.meta-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+// All and Favorites have a name but no year to stamp, so the column takes the whole width
+.meta-head.no-stamp {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Held to a readable measure, so on a wide screen the favorite pill stops at the end of the text
+// column instead of drifting off to the far edge, away from the name it belongs to.
+.meta-body {
+  min-width: 0;
+  max-width: 68ch;
+}
+
+// The name and the whole project's favorite control share the top line of the column
+.meta-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+// The year as a stamped mark rather than a "Year:" label. A four-figure year is always
+// the same width, so the title beside it starts in the same place on every project.
+.year-stamp {
+  flex: none;
+  margin: 0;
+  padding: 2px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.project-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4vw, var(--text-2xl));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--color-text);
 }
 
-.project-meta {
-  flex: none;
-}
-
-// The project's name with its own favorite control, which wraps under it on narrow screens
-.project-name-row {
+// When it was built, as a plain sentence instead of a "Built:" label. The months carry the brass the
+// year stamp uses, so the two pieces of date information read as one; "Built" stays a quiet lead-in.
+.meta-built {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
-// Favorites the whole project: a labelled outline pill, so it never reads as one of the round photo hearts
+.meta-built-lead {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.meta-months {
+  font-weight: 500; // the heaviest IBM Plex Mono weight the site bundles
+  color: var(--color-accent);
+}
+
+// Held to a readable measure so a long description doesn't run the full width of a wide viewer
+.meta-desc {
+  max-width: 62ch;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+// Favorites the whole project: a labelled outline pill, so it never reads as one of the round photo hearts.
+// Sits at the end of the name's line, and wraps under the name on narrow screens.
 .project-favorite {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  margin-left: auto;
   padding: 2px var(--space-3) 2px var(--space-2);
   font: inherit;
   font-size: var(--text-xs);
@@ -54,5 +130,12 @@ p {
       fill: var(--color-heart);
       stroke: var(--color-heart);
     }
+  }
+}
+
+// Once the pill wraps onto its own line, line it up with the title rather than pushing it to the right
+@media (max-width: 560px) {
+  .project-favorite {
+    margin-left: 0;
   }
 }

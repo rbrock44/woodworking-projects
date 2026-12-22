@@ -10,12 +10,15 @@
   margin-top: var(--space-3);
 }
 
+// A wrapping row rather than a fixed column: where the direction and the name both fit they share one
+// line, and where they don't the name drops under it. No breakpoint, so it follows the real width.
 .project-nav-link {
   flex: 0 1 50%;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -23,8 +26,10 @@
   transition: all var(--transition);
 }
 
+// Mirrored, so the arrows sit on the outer edges and the two names face each other
 .project-nav-link.next {
   margin-left: auto;
+  flex-direction: row-reverse;
   text-align: right;
 }
 
@@ -38,6 +43,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 2px var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -76,7 +83,10 @@
   color: var(--color-accent-hover);
 }
 
+// The basis is what decides the wrap: with less than this much room beside the direction, it takes its own line
 .project-nav-name {
+  flex: 1 1 14ch;
+  min-width: 0;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;

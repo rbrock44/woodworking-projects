@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { ProjectMetaComponent } from './project-meta.component';
 
 describe('ProjectMetaComponent', () => {
-  function render(name: string) {
+  function render(name: string, year = '2024') {
     const fixture = TestBed.createComponent(ProjectMetaComponent);
-    fixture.componentRef.setInput('year', '2024');
+    fixture.componentRef.setInput('year', year);
     fixture.componentRef.setInput('project', { name, desc: 'A bench', images: [] });
     fixture.componentRef.setInput('monthRange', 'March to April');
     fixture.detectChanges();
@@ -15,20 +15,31 @@ describe('ProjectMetaComponent', () => {
     const fixture = render('Oak Bench');
     const toggles: number[] = [];
     fixture.componentInstance.favoriteToggle.subscribe(() => toggles.push(1));
+    const element = fixture.nativeElement as HTMLElement;
 
-    const text = (fixture.nativeElement as HTMLElement).textContent!;
-    expect(text).toContain('Year: 2024');
-    expect(text).toContain('Oak Bench');
-    expect(text).toContain('Built: March to April');
-    expect(text).toContain('Desc: A bench');
-    (fixture.nativeElement.querySelector('.project-favorite') as HTMLButtonElement).click();
+    expect(element.querySelector('h1.project-title')!.textContent).toContain('Oak Bench');
+    expect(element.querySelector('.year-stamp')!.textContent).toContain('2024');
+    expect(element.querySelector('.meta-built')!.textContent).toContain('Built March to April');
+    expect(element.querySelector('.meta-desc')!.textContent).toContain('A bench');
+    (element.querySelector('.project-favorite') as HTMLButtonElement).click();
     expect(toggles).toEqual([1]);
   });
 
-  it('should show only the year and description for a view with no name', () => {
+  it('should make the year the heading for a view with no name', () => {
     const fixture = render('');
+    const element = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.nativeElement.querySelector('.project-favorite')).toBeNull();
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Built:');
+    expect(element.querySelector('h1.project-title')!.textContent).toContain('2024');
+    expect(element.querySelector('.year-stamp')).toBeNull();
+    expect(element.querySelector('.project-favorite')).toBeNull();
+    expect(element.textContent).not.toContain('Built');
+  });
+
+  it('should not stamp a group that is not a year, so All does not show its name twice', () => {
+    const element = render('All', 'All').nativeElement as HTMLElement;
+
+    expect(element.querySelector('.year-stamp')).toBeNull();
+    expect(element.querySelector('h1.project-title')!.textContent).toContain('All');
+    expect(element.querySelector('.meta-head')!.classList).toContain('no-stamp');
   });
 });
