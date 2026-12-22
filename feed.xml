@@ -5,8 +5,24 @@
   <subtitle>A showcase of Ryan Brock's woodworking projects, featuring builds organized by year with detailed photo galleries for each project.</subtitle>
   <link href="https://woodworking-projects.ryan-brock.com/"/>
   <link rel="self" href="https://woodworking-projects.ryan-brock.com/feed.xml"/>
-  <updated>2026-11-04T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author><name>Woodworking Projects by Ryan Brock</name></author>
+  <entry>
+    <id>https://woodworking-projects.ryan-brock.com/2026/christmas/</id>
+    <title>Christmas (2026)</title>
+    <link href="https://woodworking-projects.ryan-brock.com/2026/christmas/"/>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>It's that time of year, where I handcraft Christmas gifts</summary>
+    <content type="html">&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2026/christmas/20261220_0114.jpg" alt=""&gt;&lt;/p&gt;&lt;p&gt;It's that time of year, where I handcraft Christmas gifts&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://woodworking-projects.ryan-brock.com/2026/office-shelf/</id>
+    <title>Office Shelf (2026)</title>
+    <link href="https://woodworking-projects.ryan-brock.com/2026/office-shelf/"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>I wanted another shelf in my office and had this piece laying around. Came from a woodworkers garage in Marion, IL. I bought many pieces and tools from his son</summary>
+    <content type="html">&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2026/office-shelf/20261216_0012.jpg" alt=""&gt;&lt;/p&gt;&lt;p&gt;I wanted another shelf in my office and had this piece laying around. Came from a woodworkers garage in Marion, IL. I bought many pieces and tools from his son&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://woodworking-projects.ryan-brock.com/2026/workshop-improvements/</id>
     <title>Workshop Improvements (2026)</title>
@@ -390,21 +406,5 @@
     <updated>2023-06-23T00:00:00Z</updated>
     <summary>This was made from a fallen tree (at my gf's aunt's in Kansas City) and a broken cedar cane bought for $1 at an estate sale</summary>
     <content type="html">&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/mallet/20230623_0134.jpg" alt=""&gt;&lt;/p&gt;&lt;p&gt;This was made from a fallen tree (at my gf's aunt's in Kansas City) and a broken cedar cane bought for $1 at an estate sale&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>https://woodworking-projects.ryan-brock.com/2023/storage/</id>
-    <title>Storage (2023)</title>
-    <link href="https://woodworking-projects.ryan-brock.com/2023/storage/"/>
-    <updated>2023-06-19T00:00:00Z</updated>
-    <summary>Storage, a woodworking project from 2023.</summary>
-    <content type="html">&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/storage/20230411_2052.jpg" alt=""&gt;&lt;/p&gt;&lt;p&gt;Storage, a woodworking project from 2023.&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>https://woodworking-projects.ryan-brock.com/2023/electric-guitar/</id>
-    <title>Electric Guitar (2023)</title>
-    <link href="https://woodworking-projects.ryan-brock.com/2023/electric-guitar/"/>
-    <updated>2023-04-21T00:00:00Z</updated>
-    <summary>This was made from a spalted Maple tree cut down at the SEMO River Campus. I lived nearby at was able to save a few pieces before it hauled off. This took over a 1 year to dry after the guitar shape was cut from the log (chainsaw + bandsaw)</summary>
-    <content type="html">&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/guitar/20230406_2253.jpg" alt=""&gt;&lt;/p&gt;&lt;p&gt;This was made from a spalted Maple tree cut down at the SEMO River Campus. I lived nearby at was able to save a few pieces before it hauled off. This took over a 1 year to dry after the guitar shape was cut from the log (chainsaw + bandsaw)&lt;/p&gt;</content>
   </entry>
 </feed>
