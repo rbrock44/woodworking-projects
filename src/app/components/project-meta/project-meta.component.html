@@ -5,10 +5,15 @@
   @if (hasName) {
     @let stamp = this.stampYear();
     <div class="meta-head" [class.no-stamp]="!stamp">
-      <!-- The year as a stamped mark in the gutter, not a "Year:" label. It holds the one column the rest
-           of the block hangs off, so nothing shifts when a name or description changes length. -->
+      <!-- The year and the months it was built, stacked as stamped marks in a fixed gutter. The gutter is a
+           set width rather than content width, so nothing shifts when a name or a month range changes length. -->
       @if (stamp) {
-        <p class="year-stamp">{{ stamp }}</p>
+        <div class="meta-stamps">
+          <p class="year-stamp">{{ stamp }}</p>
+          @if (this.monthRange()) {
+            <p class="months-stamp"><span class="meta-stamp-note">Built</span>&ngsp;{{ this.monthRange() }}</p>
+          }
+        </div>
       }
       <div class="meta-body">
         <div class="meta-title-row">
@@ -23,9 +28,6 @@
             <span aria-hidden="true">{{ projectFavorite ? 'Project favorited' : 'Favorite this project' }}</span>
           </button>
         </div>
-        @if (this.monthRange()) {
-          <p class="meta-built"><span class="meta-built-lead">Built</span>&ngsp;<span class="meta-months">{{ this.monthRange() }}</span></p>
-        }
         @if (desc != undefined && desc != '') {
           <p class="meta-desc">{{ desc }}</p>
         }

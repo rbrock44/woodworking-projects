@@ -19,7 +19,7 @@ describe('ProjectMetaComponent', () => {
 
     expect(element.querySelector('h1.project-title')!.textContent).toContain('Oak Bench');
     expect(element.querySelector('.year-stamp')!.textContent).toContain('2024');
-    expect(element.querySelector('.meta-built')!.textContent).toContain('Built March to April');
+    expect(element.querySelector('.months-stamp')!.textContent).toContain('Built March to April');
     expect(element.querySelector('.meta-desc')!.textContent).toContain('A bench');
     (element.querySelector('.project-favorite') as HTMLButtonElement).click();
     expect(toggles).toEqual([1]);
@@ -32,7 +32,7 @@ describe('ProjectMetaComponent', () => {
     expect(element.querySelector('h1.project-title')!.textContent).toContain('2024');
     expect(element.querySelector('.year-stamp')).toBeNull();
     expect(element.querySelector('.project-favorite')).toBeNull();
-    expect(element.textContent).not.toContain('Built');
+    expect(element.querySelector('.months-stamp')).toBeNull();
   });
 
   it('should not stamp a group that is not a year, so All does not show its name twice', () => {

@@ -1,8 +1,11 @@
 // Everything hangs off one fixed left edge. Nothing is centred, so nothing shifts
 // as a name or description changes length.
 .project-meta {
+  --meta-gutter: 5rem;
+
   flex: none;
-  padding: var(--space-2) var(--space-2) var(--space-4);
+  // Only space-2 at the foot: the viewer below adds its own space-4 margin, and the two used to stack
+  padding: var(--space-2) var(--space-2) var(--space-2);
   text-align: left;
 }
 
@@ -11,7 +14,7 @@
 // title, the built line and the description all start at the same x on every project.
 .meta-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--meta-gutter) minmax(0, 1fr);
   align-items: baseline;
   column-gap: var(--space-3);
 }
@@ -36,17 +39,40 @@
   gap: var(--space-2) var(--space-3);
 }
 
-// The year as a stamped mark rather than a "Year:" label. A four-figure year is always
-// the same width, so the title beside it starts in the same place on every project.
-.year-stamp {
-  flex: none;
+// The year over the months it was built, as two stamped marks rather than "Year:" and "Built:" labels
+.meta-stamps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.year-stamp,
+.months-stamp {
   margin: 0;
-  padding: 2px var(--space-2);
+  padding: 2px var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  text-align: center;
   color: var(--color-accent);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+.months-stamp {
+  font-weight: 500; // the heaviest IBM Plex Mono weight the site bundles
+}
+
+// "Built" is carried for screen readers only: the stacked boxes say it well enough by sight
+.meta-stamp-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .project-title {
@@ -59,28 +85,6 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--color-text);
-}
-
-// When it was built, as a plain sentence instead of a "Built:" label. The months carry the brass the
-// year stamp uses, so the two pieces of date information read as one; "Built" stays a quiet lead-in.
-.meta-built {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.meta-built-lead {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.meta-months {
-  font-weight: 500; // the heaviest IBM Plex Mono weight the site bundles
-  color: var(--color-accent);
 }
 
 // Held to a readable measure so a long description doesn't run the full width of a wide viewer
