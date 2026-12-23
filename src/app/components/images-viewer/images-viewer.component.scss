@@ -249,7 +249,9 @@ img {
 
 // Where a photo comes from in a view mixing projects
 .image-source {
-  margin: var(--space-1) 0 0;
+  // The gap belongs under the name, not over it: the name reads as part of the photo above it, and what it
+  // needs is room before the next photo starts. A touch more than the gap it used to carry above.
+  margin: 0 0 calc(var(--space-1) + 2px);
   font-family: var(--font-body);
   font-size: var(--text-xs);
   text-align: center;
