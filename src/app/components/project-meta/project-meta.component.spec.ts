@@ -48,6 +48,18 @@ describe('ProjectMetaComponent', () => {
     expect(stamped(element)).toEqual([]);
   });
 
+  it('should offer no favorite pill for All, which is the whole gallery and not one project', () => {
+    const element = render('All', 'All').nativeElement as HTMLElement;
+
+    expect(element.querySelector('.project-favorite')).toBeNull();
+  });
+
+  it('should offer the favorite pill for a real project', () => {
+    const element = render('Oak Bench').nativeElement as HTMLElement;
+
+    expect(element.querySelector('.project-favorite')).not.toBeNull();
+  });
+
   it('should stamp a box for each month it was built in', () => {
     const element = render('Oak Bench', '2024', ['March', 'April']).nativeElement as HTMLElement;
 

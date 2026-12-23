@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Project } from '../../type/project.type';
+import { ALL } from '../../constant/constants';
 
 /** Past this many months the stamps stop being a short stack and start being a column of their own */
 const MAX_MONTH_STAMPS = 4;
@@ -26,6 +27,12 @@ export class ProjectMetaComponent {
   readonly favoriteToggle = output<void>();
   /** The year is stamped only when it really is one: All and Favorites are groups, not years. */
   readonly stampYear = computed(() => (/^\d{4}$/.test(this.year()) ? this.year() : null));
+
+  /**
+   * All gathers the whole gallery under a project's name, so it reaches here looking like a project.
+   * There is no one project behind it to favorite, so it gets no pill.
+   */
+  readonly canFavorite = computed(() => this.project().name !== ALL);
 
   /**
    * A box per month, but only up to four: a project shot across most of a year would stack a tower of boxes
