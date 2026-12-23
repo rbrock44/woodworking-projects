@@ -33,6 +33,28 @@ describe('ImagesViewerComponent', () => {
     }).compileComponents();
   });
 
+  describe('the photo search', () => {
+    function render(projectName: string): HTMLElement {
+      const fixture = TestBed.createComponent(ImagesViewerComponent);
+      fixture.componentRef.setInput('images', makeImages(3));
+      fixture.componentRef.setInput('projectName', projectName);
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('should not offer a search inside one project, whose photos are few enough to look through', () => {
+      expect(render('Bottle Openers').querySelector('app-search-bar')).toBeNull();
+    });
+
+    it('should offer a search in the views that gather many projects, which carry no project name', () => {
+      expect(render('').querySelector('app-search-bar')).not.toBeNull();
+    });
+
+    it('should offer a search in All, which stands for the whole gallery under a project\'s name', () => {
+      expect(render('All').querySelector('app-search-bar')).not.toBeNull();
+    });
+  });
+
   describe('scrolling back to the grid photo', () => {
     // The scroll waits 100ms for the grid to render; a spec (or a view) can end first, and jsdom has no scrollIntoView
     it('should scroll to the photo when there is a way to, and do nothing otherwise', async () => {
