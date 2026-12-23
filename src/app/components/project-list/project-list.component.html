@@ -10,7 +10,7 @@
     (valueChange)="this.searchChange.emit($event)">
   </app-search-bar>
 </div>
-<div class="links-section">
+<div class="links-section" [class.searching]="this.searchTerm().trim() !== ''">
   @if (this.projectsByYear().length === 0 && this.searchTerm().trim() !== '') {
     <p class="no-results">No projects match "{{ this.searchTerm() }}"</p>
   }
