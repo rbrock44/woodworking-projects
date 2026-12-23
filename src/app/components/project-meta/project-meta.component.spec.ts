@@ -2,14 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { ProjectMetaComponent } from './project-meta.component';
 
 describe('ProjectMetaComponent', () => {
-  function render(name: string, year = '2024') {
+  function render(name: string, year = '2024', months: string[] = []) {
     const fixture = TestBed.createComponent(ProjectMetaComponent);
     fixture.componentRef.setInput('year', year);
     fixture.componentRef.setInput('project', { name, desc: 'A bench', images: [] });
     fixture.componentRef.setInput('monthRange', 'March to April');
+    fixture.componentRef.setInput('months', months);
     fixture.detectChanges();
     return fixture;
   }
+
+  const stamped = (element: HTMLElement) =>
+    [...element.querySelectorAll('.months-stamp')].map(stamp => stamp.textContent!.trim());
 
   it('should show a project with its favorite pill, when it was built and its description', () => {
     const fixture = render('Oak Bench');
@@ -36,10 +40,25 @@ describe('ProjectMetaComponent', () => {
   });
 
   it('should not stamp a group that is not a year, so All does not show its name twice', () => {
-    const element = render('All', 'All').nativeElement as HTMLElement;
+    const element = render('All', 'All', ['March', 'April']).nativeElement as HTMLElement;
 
     expect(element.querySelector('.year-stamp')).toBeNull();
     expect(element.querySelector('h1.project-title')!.textContent).toContain('All');
     expect(element.querySelector('.meta-head')!.classList).toContain('no-stamp');
+    expect(stamped(element)).toEqual([]);
+  });
+
+  it('should stamp a box for each month it was built in', () => {
+    const element = render('Oak Bench', '2024', ['March', 'April']).nativeElement as HTMLElement;
+
+    expect(stamped(element)).toEqual(['March', 'April']);
+    expect(element.querySelector('.meta-stamp-note')!.textContent).toEqual('Built March to April');
+  });
+
+  it('should fall back to the one range box when the months would stack too tall', () => {
+    const months = ['June', 'July', 'August', 'September', 'October'];
+    const element = render('Oak Bench', '2024', months).nativeElement as HTMLElement;
+
+    expect(stamped(element)).toEqual(['Built March to April']);
   });
 });

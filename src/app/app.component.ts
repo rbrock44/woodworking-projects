@@ -84,6 +84,7 @@ export class AppComponent implements OnInit {
   readonly sharedSummary = this.view.sharedSummary;
   readonly isProjectFavorite = this.view.isProjectFavorite;
   readonly selectedMonthRange = this.view.selectedMonthRange;
+  readonly selectedMonths = this.view.selectedMonths;
   readonly adjacent = this.view.adjacent;
   private readonly selectedPath = this.view.selectedPath;
 

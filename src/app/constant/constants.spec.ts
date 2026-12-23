@@ -1,4 +1,4 @@
-import { countProjects, yearEntries, createMidsizeImageUrl, extractImagesByYear, filterImagesBySearch, filterPhotoPlacesBySearch, filterProjectsBySearch, imageAltText, neighborImageUrls, photoLabel, projectCover, projectMonthRange, projectThumbnailUrl, scrollPageToTop, splitSearchTerms, SwipeTracker, swipeDirection } from './constants';
+import { countProjects, yearEntries, createMidsizeImageUrl, extractImagesByYear, filterImagesBySearch, filterPhotoPlacesBySearch, filterProjectsBySearch, imageAltText, neighborImageUrls, photoLabel, projectCover, projectMonthRange, projectMonths, projectThumbnailUrl, scrollPageToTop, splitSearchTerms, SwipeTracker, swipeDirection } from './constants';
 import { Image, ProjectsByYear } from '../type/project.type';
 
 const projectsByYear: ProjectsByYear[] = [
@@ -163,6 +163,31 @@ describe('projectMonthRange', () => {
     expect(projectMonthRange(photos('cover', '20241399_0000', '20240601_1200'))).toEqual('June 2024');
     expect(projectMonthRange(photos('cover'))).toBeNull();
     expect(projectMonthRange([])).toBeNull();
+  });
+});
+
+describe('projectMonths', () => {
+  const photos = (...names: string[]): Image[] => names.map(name => ({ name, desc: '', url: '' }));
+
+  it('should list each month once, oldest first, whatever order the photos are in', () => {
+    expect(projectMonths(photos('20240512_1200', '20240305_1200', '20240401_1200', '20240415_0900'), '2024'))
+      .toEqual(['March', 'April', 'May']);
+  });
+
+  it('should keep a gap as a gap rather than filling it in', () => {
+    expect(projectMonths(photos('20250210_1200', '20250502_1200'), '2025')).toEqual(['February', 'May']);
+  });
+
+  it('should carry the year on every month once one falls outside the project year', () => {
+    expect(projectMonths(photos('20231215_1200', '20240103_1200'), '2023')).toEqual(['December 2023', 'January 2024']);
+    expect(projectMonths(photos('20240305_1200'), '2023')).toEqual(['March 2024']);
+    expect(projectMonths(photos('20240305_1200'))).toEqual(['March 2024']);
+  });
+
+  it('should skip names that are not a date and return nothing when none are', () => {
+    expect(projectMonths(photos('cover', '20241399_0000', '20240601_1200'), '2024')).toEqual(['June']);
+    expect(projectMonths(photos('cover'))).toEqual([]);
+    expect(projectMonths([])).toEqual([]);
   });
 });
 

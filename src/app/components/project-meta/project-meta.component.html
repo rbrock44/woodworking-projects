@@ -10,7 +10,15 @@
       @if (stamp) {
         <div class="meta-stamps">
           <p class="year-stamp">{{ stamp }}</p>
-          @if (this.monthRange()) {
+          @let monthStamps = this.monthStamps();
+          @if (monthStamps.length > 0) {
+            <!-- The boxes say the months by sight; the range is read out instead, since 'May – June' is a phrase
+                 rather than the bare list of names a screen reader would otherwise walk through. -->
+            <p class="meta-stamp-note">Built&ngsp;{{ this.monthRange() }}</p>
+            @for (month of monthStamps; track month) {
+              <p class="months-stamp" aria-hidden="true">{{ month }}</p>
+            }
+          } @else if (this.monthRange()) {
             <p class="months-stamp"><span class="meta-stamp-note">Built</span>&ngsp;{{ this.monthRange() }}</p>
           }
         </div>

@@ -15,7 +15,8 @@
 .meta-head {
   display: grid;
   grid-template-columns: var(--meta-gutter) minmax(0, 1fr);
-  align-items: baseline;
+  // Stamps start at the top of the column, not on the name's baseline, which hung the year below the name
+  align-items: start;
   column-gap: var(--space-3);
 }
 
@@ -39,11 +40,13 @@
   gap: var(--space-2) var(--space-3);
 }
 
-// The year over the months it was built, as two stamped marks rather than "Year:" and "Built:" labels
+// The year over a box for each month it was built in, as stamped marks rather than "Year:" and "Built:" labels.
+// Nudged up so the digits in the year sit level with the top of the name, which is taller text in another face.
 .meta-stamps {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  margin-top: -2px;
 }
 
 .year-stamp,

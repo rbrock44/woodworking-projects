@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Image, PhotoPlace, Project, ProjectsByYear } from '../type/project.type';
-import { FAVORITES, createImageForAll, extractImagesByYear, projectMonthRange } from '../constant/constants';
+import { FAVORITES, createImageForAll, extractImagesByYear, projectMonthRange, projectMonths } from '../constant/constants';
 import { adjacentLinks, favoriteProjectsAtPaths, isPhotoFavoritePath, isYearSegment, photosAtPaths, projectPath, STATS_SEGMENT } from '../constant/project-url';
 import { FavoritesService } from './favorites.service';
 import { GalleryService } from './gallery.service';
@@ -46,6 +46,12 @@ export class ViewStateService {
   readonly selectedMonthRange = computed(() => {
     const project = this.selectedProject();
     return project ? projectMonthRange(project.images, this.selectedYear()) : null;
+  });
+
+  /** The same months one by one, for the stamped boxes under the year */
+  readonly selectedMonths = computed(() => {
+    const project = this.selectedProject();
+    return project ? projectMonths(project.images, this.selectedYear()) : [];
   });
 
   // Previous and next around a project, or around a loose photo shown on its own in its year; the All and
