@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, PLATFORM_ID, TransferState, effect, inject, signal, untracked} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, PLATFORM_ID, TransferState, computed, effect, inject, signal, untracked} from '@angular/core';
 import {RouterOutlet, Router, NavigationEnd} from '@angular/router';
 import {Project, Projects} from "./type/project.type";
 import {getProjects, prepareProjects, PROJECTS_STATE_KEY} from "./services/project.service";
@@ -16,6 +16,7 @@ import {describePage, homePage, PROJECT_LIST, SeoService} from "./services/seo.s
 import {FavoritesService} from "./services/favorites.service";
 import {GalleryService} from "./services/gallery.service";
 import {ViewStateService} from "./services/view-state.service";
+import {PHOTO_SIZE_MAX, PHOTO_SIZE_MIN, PhotoSizeService} from "./services/photo-size.service";
 import { ALL, FAVORITES, URL_PARAM_SHARED, URL_PARAM_YEAR, looseImages, scrollPageToTop } from './constant/constants';
 import { existingFavoritePaths, isPlainLeftClick, isStatsPath, isYearSegment, parsePhotoPath, parseProjectPath, parseSharedFavorites, PhotoTarget, photoUrl, projectPath, projectSlug, STATS_SEGMENT, viewPathOf } from './constant/project-url';
 
@@ -41,6 +42,13 @@ export class AppComponent implements OnInit {
   readonly palette = inject(CommandPaletteService);
   readonly paletteLabel = PALETTE_LABEL;
   private readonly favorites = inject(FavoritesService);
+  private readonly photoSizes = inject(PhotoSizeService);
+  readonly photoStep = this.photoSizes.step;
+  readonly photoSizeName = this.photoSizes.name;
+  /** Bound as a custom property, so the grid draws every photo at this width. */
+  readonly photoSizeCss = computed(() => `${this.photoSizes.size()}px`);
+  readonly photoSizeMin = PHOTO_SIZE_MIN;
+  readonly photoSizeMax = PHOTO_SIZE_MAX;
   readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
@@ -99,6 +107,10 @@ export class AppComponent implements OnInit {
         }
       });
     });
+  }
+
+  photoSizeChange(event: Event): void {
+    this.photoSizes.set(Number((event.target as HTMLInputElement).value));
   }
 
   ngOnInit(): void {
