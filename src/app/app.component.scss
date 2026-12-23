@@ -120,10 +120,33 @@
   cursor: pointer;
 }
 
-// The grid is the point of the control, so on a narrow bar the word goes and the slider stays
+// The grid is the point of the control, so on a narrow bar the slider gets smaller rather than going,
+// which keeps the whole bar on one row
 @media (max-width: 560px) {
+  .top-bar {
+    gap: 6px;
+  }
+
+  .photo-size {
+    gap: var(--space-1);
+    margin-left: 0;
+  }
+
   .photo-size-range {
-    width: 64px;
+    width: 52px;
+  }
+}
+
+// The smallest phones: the slider alone can't make the room, so the icon buttons give a little too
+@media (max-width: 380px) {
+  .top-bar {
+    --bar-button-size: 36px;
+
+    gap: var(--space-1);
+  }
+
+  .photo-size-range {
+    width: 44px;
   }
 }
 
@@ -155,9 +178,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  padding: var(--space-1) var(--space-2);
+  min-width: var(--bar-button-size, 40px);
+  min-height: var(--bar-button-size, 40px);
+  padding: var(--space-1);
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: 500;
