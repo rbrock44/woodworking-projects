@@ -187,17 +187,24 @@ export function addAllProjectsByYear(projectsData: Projects): Projects {
 export const MONTHS: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
+ * The distinct months a project's photos were taken in, oldest first, counted from year 0 so that back-to-back
+ * months differ by 1 even across a new year. A name whose date makes no sense, like a 13th month, is left out.
+ */
+function photoMonths(images: Image[]): number[] {
+    return [...new Set(images
+        .map(image => /^(\d{4})(\d{2})\d{2}/.exec(image.name))
+        .filter(match => match !== null && Number(match[2]) >= 1 && Number(match[2]) <= 12)
+        .map(match => Number(match![1]) * 12 + Number(match![2]) - 1))]
+        .sort((a, b) => a - b);
+}
+
+/**
  * The months a project's photos were taken in, read from their YYYYMMDD names. Back-to-back months join into a
  * range and gaps are listed: 'March 2024', 'March – May 2024', 'February, May 2024', 'July 2023 – February 2024'.
  * The year is left off when every month falls in `projectYear`, since the page already shows it: 'March – May'.
  */
 export function projectMonthRange(images: Image[], projectYear?: string): string | null {
-    // Months counted from year 0, so consecutive months differ by 1 even across a new year
-    const months = [...new Set(images
-        .map(image => /^(\d{4})(\d{2})\d{2}/.exec(image.name))
-        .filter(match => match !== null && Number(match[2]) >= 1 && Number(match[2]) <= 12)
-        .map(match => Number(match![1]) * 12 + Number(match![2]) - 1))]
-        .sort((a, b) => a - b);
+    const months = photoMonths(images);
 
     if (months.length === 0) {
         return null;
@@ -226,6 +233,19 @@ export function projectMonthRange(images: Image[], projectYear?: string): string
 
         return first === last ? lastLabel : `${label(first, year(first) !== year(last))} – ${lastLabel}`;
     }).join(', ');
+}
+
+/**
+ * The same months as `projectMonthRange`, but one to a string and oldest first, for stamping a box per month:
+ * ['May', 'June']. Every month carries its year once any of them falls outside `projectYear`, since then the
+ * boxes no longer all belong to the year above them: ['December 2023', 'January 2024'].
+ */
+export function projectMonths(images: Image[], projectYear?: string): string[] {
+    const months = photoMonths(images);
+    const year = (month: number) => Math.floor(month / 12);
+    const hideYears = months.every(month => String(year(month)) === projectYear);
+
+    return months.map(month => hideYears ? MONTHS[month % 12] : `${MONTHS[month % 12]} ${year(month)}`);
 }
 
 /**

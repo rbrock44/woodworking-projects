@@ -7,7 +7,7 @@ import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoritesService } from '../../services/favorites.service';
 import { ownPhotoUrl, parsePhotoPath, viewPathOf } from '../../constant/project-url';
-import { adjustImageToScreenSize, createMidsizeImageUrl, createThumbnailImageUrl, CSS_SELECTOR_IMAGES, filterImagesBySearch, IMAGE_SIZE_DEFAULT, imageAltText, neighborImageUrls, scrollPageToTop, SwipeTracker, URL_PARAM_IMAGE, URL_PARAM_INDEX } from '../../constant/constants';
+import { adjustImageToScreenSize, ALL, createMidsizeImageUrl, createThumbnailImageUrl, CSS_SELECTOR_IMAGES, filterImagesBySearch, IMAGE_SIZE_DEFAULT, imageAltText, neighborImageUrls, scrollPageToTop, SwipeTracker, URL_PARAM_IMAGE, URL_PARAM_INDEX } from '../../constant/constants';
 
 @Component({
     imports: [
@@ -36,6 +36,12 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   readonly singleView = signal(false);
   readonly singleImage = signal<ImageSize>({ ...IMAGE_SIZE_DEFAULT });
   readonly searchTerm = signal('');
+  /**
+   * One project's photos are few enough to look through, so the search belongs to the views that gather
+   * many of them. A year and Favorites arrive with no project name; All arrives as a project named for
+   * the group it stands for, so it has to be named here too.
+   */
+  readonly showSearch = computed(() => !this.projectName() || this.projectName() === ALL);
   readonly filteredImages = computed(() => filterImagesBySearch(this.images(), this.searchTerm()));
   readonly currentImage = computed<Image | undefined>(() => this.filteredImages()[this.currentIndex()]);
   readonly favorites = inject(FavoritesService);

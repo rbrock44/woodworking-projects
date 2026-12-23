@@ -1,5 +1,5 @@
 <main class="main">
-  <section class="container"
+  <section class="container" [style.--photo-size]="this.photoSizeCss()"
     [class.full-width]="!!this.selectedProject() || this.showStats() || !this.dataLoaded()"
     [style.--group-count]="this.filteredProjectsByYear().length + (this.showFavorites() ? 1 : 0)">
     <div class="top-bar">
@@ -31,6 +31,19 @@
               <path d="M17 16v-8" />
             </svg>
           </a>
+        }
+        @if (this.selectedProject() && !this.showStats()) {
+          <!-- How big this viewer sees the photos. The two A's show which way the slider runs; the name
+               behind them is what a screen reader reads out, since a bare step number says nothing. -->
+          <label class="photo-size" title="Photo size (just for you)">
+            <span class="photo-size-label">Photo size</span>
+            <span class="size-glyph small" aria-hidden="true">A</span>
+            <input type="range" class="photo-size-range"
+              [min]="this.photoSizeMin" [max]="this.photoSizeMax" step="1"
+              [value]="this.photoStep()" (input)="this.photoSizeChange($event)"
+              [attr.aria-valuetext]="this.photoSizeName()">
+            <span class="size-glyph large" aria-hidden="true">A</span>
+          </label>
         }
         <a class="directory-link" href="https://directory.ryan-brock.com" target="_blank" rel="noopener noreferrer">
           Directory
@@ -69,6 +82,7 @@
           [year]="this.selectedYear()"
           [project]="project"
           [monthRange]="this.selectedMonthRange()"
+          [months]="this.selectedMonths()"
           [isFavorite]="this.isProjectFavorite()"
           (favoriteToggle)="this.toggleProjectFavorite()">
         </app-project-meta>

@@ -1,28 +1,117 @@
-// The app's paragraph look, which these had when they sat in its template
-p {
-  margin: var(--space-1) var(--space-2);
-  text-align: center;
-  color: var(--color-text);
-}
-
+// Everything hangs off one fixed left edge. Nothing is centred, so nothing shifts
+// as a name or description changes length.
 .project-meta {
+  --meta-gutter: 5rem;
+  --title-size: clamp(1.25rem, 4vw, var(--text-2xl));
+
   flex: none;
+  // Only space-2 at the foot: the viewer below adds its own space-4 margin, and the two used to stack
+  padding: var(--space-2) var(--space-2) var(--space-2);
+  text-align: left;
 }
 
-// The project's name with its own favorite control, which wraps under it on narrow screens
-.project-name-row {
+// A fixed gutter for the year stamp and one column for everything else. A grid, not a wrapping flex row:
+// a long name wraps its own text inside the column instead of dropping onto a line of its own, so the
+// title, the built line and the description all start at the same x on every project.
+.meta-head {
+  display: grid;
+  grid-template-columns: var(--meta-gutter) minmax(0, 1fr);
+  // Stamps start at the top of the column, not on the name's baseline, which hung the year below the name
+  align-items: start;
+  column-gap: var(--space-3);
+}
+
+// All and Favorites have a name but no year to stamp, so the column takes the whole width
+.meta-head.no-stamp {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Held to a readable measure, so on a wide screen the favorite pill stops at the end of the text
+// column instead of drifting off to the far edge, away from the name it belongs to.
+.meta-body {
+  min-width: 0;
+  max-width: 68ch;
+}
+
+// The name and the whole project's favorite control share the top line of the column. Centred rather than
+// sat on a shared baseline: the name is pulled up off its own baseline to meet the year box, and the pill
+// has to come with it instead of staying behind.
+.meta-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-1) var(--space-2);
+  // The display face leaves room above its capitals, which drops the name below the year box beside it.
+  // Lifting the whole row by that much lines the two up by eye, and carries the pill and the description
+  // with it rather than leaving them behind.
+  margin-top: calc(var(--title-size) * -0.18);
+  gap: var(--space-2) var(--space-3);
 }
 
-// Favorites the whole project: a labelled outline pill, so it never reads as one of the round photo hearts
+// The year over a box for each month it was built in, as stamped marks rather than "Year:" and "Built:" labels.
+// Nudged up so the digits in the year sit level with the top of the name, which is taller text in another face.
+.meta-stamps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.year-stamp,
+.months-stamp {
+  margin: 0;
+  padding: 2px var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.months-stamp {
+  font-weight: 500; // the heaviest IBM Plex Mono weight the site bundles
+}
+
+// "Built" is carried for screen readers only: the stacked boxes say it well enough by sight
+.meta-stamp-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.project-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+// Held to a readable measure so a long description doesn't run the full width of a wide viewer
+.meta-desc {
+  max-width: 62ch;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+// Favorites the whole project: a labelled outline pill, so it never reads as one of the round photo hearts.
+// Sits at the end of the name's line, and wraps under the name on narrow screens.
 .project-favorite {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  margin-left: auto;
   padding: 2px var(--space-3) 2px var(--space-2);
   font: inherit;
   font-size: var(--text-xs);
@@ -54,5 +143,12 @@ p {
       fill: var(--color-heart);
       stroke: var(--color-heart);
     }
+  }
+}
+
+// Once the pill wraps onto its own line, line it up with the title rather than pushing it to the right
+@media (max-width: 560px) {
+  .project-favorite {
+    margin-left: 0;
   }
 }

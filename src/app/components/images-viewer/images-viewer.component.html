@@ -1,17 +1,19 @@
 <div class="image-container">
   @if (!this.singleView()) {
     <div class="grid-view">
-      <div class="image-search">
-        <app-search-bar
-          [value]="this.searchTerm()"
-          placeholder="Search photos"
-          label="Search photos"
-          resultNoun="photo"
-          [resultCount]="this.filteredImages().length"
-          [totalCount]="this.images().length"
-          (valueChange)="this.searchChange($event)">
-        </app-search-bar>
-      </div>
+      @if (this.showSearch()) {
+        <div class="image-search">
+          <app-search-bar
+            [value]="this.searchTerm()"
+            placeholder="Search photos"
+            label="Search photos"
+            resultNoun="photo"
+            [resultCount]="this.filteredImages().length"
+            [totalCount]="this.images().length"
+            (valueChange)="this.searchChange($event)">
+          </app-search-bar>
+        </div>
+      }
       @if (this.filteredImages().length === 0) {
         <p class="no-results">No photos match "{{ this.searchTerm() }}"</p>
       } @else {

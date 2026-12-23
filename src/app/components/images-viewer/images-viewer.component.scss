@@ -48,6 +48,10 @@
 
 .image-item img {
   display: block;
+  // The photos wrap inside .image-item rather than filling grid columns, so their own width is what the
+  // size slider sets. The height follows it, keeping the 3:4 the width and height attributes declare.
+  width: var(--photo-size, 150px);
+  height: auto;
   border: 4px solid transparent;
   border-radius: var(--radius-sm);
   object-fit: cover;

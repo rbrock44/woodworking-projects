@@ -2511,6 +2511,7 @@
         {
           "name": "Christmas",
           "desc": "It's that time of year, where I handcraft Christmas gifts",
+          "cover": "20261215_2201",
           "images": [
             {
               "name": "20261215_2200",
@@ -2653,14 +2654,14 @@
               "desc": "Spray painted the cast iron ends of the benches I got for < $10 bucks over the years"
             },
             {
-              "name": "20261219_2321",
-              "url": "https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2026/christmas/20261219_2321.jpg",
-              "desc": "Both benches, first assembled after deck/uv staining the slats"
-            },
-            {
               "name": "20261220_0035",
               "url": "https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2026/christmas/20261220_0035.jpg",
               "desc": "The paint used for the ends of the benches"
+            },
+            {
+              "name": "20261219_2321",
+              "url": "https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2026/christmas/20261219_2321.jpg",
+              "desc": "Both benches, first assembled after deck/uv staining the slats"
             },
             {
               "name": "20261220_0114",
