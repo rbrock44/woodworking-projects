@@ -106,10 +106,11 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   dialog; `AppComponent` keeps `sharedPaths`), `images-viewer` (grid, single view, `?image=`/`?index=` params),
   `image-overlay` (full screen), `search-bar`, `command-palette` (Ctrl K jump to a project or loose photo, labelled `PALETTE_LABEL`; a loose photo shows its thumbnail and `photoLabel`, follows its year's projects, and opens through `AppComponent.jumpToPhoto`, which reuses the home page's `photoClick`), `stats` (`/stats`, totals and
   rankings from `shopStats` in `constant/stats.ts`)
-- Home page title: CSS only, in `project-list.component.scss`. On wide screens `app-project-list` itself scrolls, on phones the
+- Home page title: CSS only, in `project-list-title.scss`. On wide screens `app-project-list` itself scrolls, on phones the
   page does; either way the title and `.search-section` are both sticky and the search bar slides over the title. Where
   scroll timelines exist, `:host::before` times the title's sink and the brass edge's widening; reduced motion lets the
-  title scroll off. `.searching` keeps enough height that typing doesn't bring the title back
+  title scroll off. There is always room to scroll the whole title away (`:host::after`, a min-height on phones), so a
+  short list or a narrow search never leaves it half cut
 - Pure helpers (search, slugs, month ranges, image sizing) live in `src/app/constant/` and are where most unit tests are
 
 ## Sister Repo

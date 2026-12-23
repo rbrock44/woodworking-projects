@@ -14,7 +14,8 @@ import { createThumbnailImageUrl, looseImages, projectThumbnailUrl, YearEntry, y
   selector: 'app-project-list',
   templateUrl: './project-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './project-list.component.scss'
+  // The title, search bar and scrolling have their own file: each one has to fit the style budget
+  styleUrls: ['./project-list-title.scss', './project-list.component.scss']
 })
 export class ProjectListComponent {
   readonly projectsByYear = input<ProjectsByYear[]>([]);

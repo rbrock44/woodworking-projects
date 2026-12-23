@@ -1,0 +1,154 @@
+// The scroller on wide screens (phones scroll the page). The title and the search bar both stick to its top, the
+// search bar in front, so scrolling draws the search bar's brass edge up through the title like a blade.
+:host {
+  --title-size: clamp(1.5rem, min(6vw, 7vh), var(--text-3xl));
+  --title-height: calc(var(--title-size) * 1.2 + var(--space-3));
+
+  display: block;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges; // keeps the title and search centered in the card
+}
+
+.title {
+  padding-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--title-size);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.search-section {
+  position: sticky;
+  top: 0;
+  z-index: 2; // over the title and the hearts on the photo tiles
+  padding: var(--space-5) 0 var(--space-4);
+  background: var(--color-surface);
+  // Covers the dots and shadows that stick out of the cards
+  box-shadow: 6px 0 var(--color-surface), -6px 0 var(--color-surface);
+}
+
+.search-section::before,
+.search-section::after {
+  content: '';
+  position: absolute;
+}
+
+// The brass edge: a short rule under the title that widens as it cuts
+.search-section::before {
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  width: 56px;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+// Projects fade out under the search bar instead of being chopped off
+.search-section::after {
+  inset: 100% 0 auto;
+  height: var(--space-4);
+  background: linear-gradient(var(--color-surface), transparent);
+  pointer-events: none;
+}
+
+.links-section {
+  margin-top: var(--space-4);
+}
+
+// Tabbing back up the list stops short of the search bar
+button {
+  scroll-margin-top: 110px;
+}
+
+// Always leaves room to scroll the whole title away, and no more than that when the list is short. Otherwise a short
+// list would stop with the title half cut, and a search with few results would bring it back while someone types
+:host::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: calc(100% + var(--title-height));
+  pointer-events: none;
+}
+
+// With reduced motion the title just scrolls off with the list
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    position: sticky;
+    top: 0;
+  }
+
+  // Scroll position drives these. Browsers without scroll timelines still get the cut, just not the sink and widening
+  @supports (timeline-scope: --title-cut) {
+    :host {
+      timeline-scope: --title-cut;
+    }
+
+    // Stands where the title starts and, unlike it, scrolls away, so it times the cut wherever the scroller is
+    :host::before {
+      content: '';
+      display: block;
+      height: var(--title-height);
+      margin-bottom: calc(-1 * var(--title-height));
+      view-timeline: --title-cut;
+    }
+
+    .title,
+    .search-section::before {
+      animation: title-sink linear both;
+      animation-timeline: --title-cut;
+      animation-range: exit-crossing;
+    }
+
+    .search-section::before {
+      animation-name: edge-widen;
+    }
+  }
+}
+
+@keyframes title-sink {
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+}
+
+@keyframes edge-widen {
+  to {
+    width: min(420px, 100%);
+  }
+}
+
+// Phones scroll the page (see styles.scss)
+@media (max-width: 750px), (max-height: 500px) {
+  :host {
+    overflow-y: visible;
+    // The same room, less the 48px of card and page padding under the list
+    min-height: calc(100dvh + var(--title-height) - 48px);
+  }
+
+  :host::after {
+    content: none;
+  }
+
+  .search-section {
+    padding-top: max(var(--space-5), calc(env(safe-area-inset-top) + var(--space-2)));
+  }
+}
+
+@media (max-height: 700px) {
+  .search-section {
+    padding-bottom: var(--space-2);
+  }
+}
