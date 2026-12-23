@@ -203,35 +203,48 @@ html:has(app-image-overlay, app-command-palette .palette, dialog:modal) {
   }
 }
 
-// The printed tag for a message's QR code, put straight in the body by MessageBuilderComponent: never on screen, and
-// the only thing on paper while it's there
-.print-tag {
+// The printed tags for a message's QR code, one per copy, put straight in the body by MessageBuilderComponent: never on
+// screen, and the only thing on paper while they're there
+.print-tags {
   display: none;
 }
 
+// With each tag's own margin, half an inch of blank paper around the edge. `print-layout.ts` counts on both margins
+@page print-tags {
+  margin: 0.375in;
+}
+
 @media print {
-  html:has(.print-tag),
-  body:has(> .print-tag) {
+  html:has(.print-tags),
+  body:has(> .print-tags) {
     height: auto;
     overflow: visible;
     background: #fff;
   }
 
-  body:has(> .print-tag) > :not(.print-tag) {
+  body:has(> .print-tags) > :not(.print-tags) {
     display: none;
   }
 
+  .print-tags {
+    display: block;
+    page: print-tags;
+  }
+
+  // Inline blocks fill each line, and a line that doesn't fit moves whole to the next page
   .print-tag {
     display: inline-block;
-    max-width: 3in;
+    margin: 0.125in;
+    vertical-align: top;
+    break-inside: avoid;
     text-align: center;
     color: #000;
 
     p {
       margin: 0;
-      font-size: 12pt;
       font-weight: 600;
-      overflow-wrap: anywhere;
+      line-height: 1.3;
+      overflow-wrap: break-word;
     }
 
     svg {

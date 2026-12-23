@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { EMPTY_MESSAGE, MessageContent, decodeMessage, encodeMessage, messageUrl, photoRef, photosAtRefs } from '../../constant/message-link';
 import { createThumbnailImageUrl, filterPhotoPlacesBySearch, imageAltText } from '../../constant/constants';
+import { PRINT_SIZES, PrintSize, tagLayout } from '../../constant/print-layout';
 import { projectSlug } from '../../constant/project-url';
 import { messageQrCode, qrCodeSvg } from '../../constant/qr-code';
 import { SITE_URL } from '../../services/seo.service';
@@ -10,6 +11,9 @@ import { MessageCardComponent } from '../message-card/message-card.component';
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 
 type TextField = Exclude<keyof MessageContent, 'photos'>;
+
+/** Plenty for one message, and few enough that a slip of the finger can't print a ream. */
+const MAX_COPIES = 100;
 
 /** A project's photos, or a year's photos in no project, to pick from. */
 interface Album {
@@ -72,7 +76,22 @@ export class MessageBuilderComponent {
   readonly copied = signal(false);
   private copiedTimer?: ReturnType<typeof setTimeout>;
 
-  private tag?: HTMLElement;
+  /** The copies field as typed, which may be empty or out of range until it's left. */
+  readonly copiesText = signal('1');
+  /** How many of the tag to print. */
+  readonly copies = computed(() => Math.min(Math.max(Math.floor(Number(this.copiesText())) || 1, 1), MAX_COPIES));
+  readonly maxCopies = MAX_COPIES;
+  readonly printSize = signal<PrintSize>('normal');
+  readonly printSizes = PRINT_SIZES;
+  private readonly tagName = computed(() => `TO: ${this.text().to.trim()}`);
+  private readonly layout = computed(() => {
+    const qr = this.qr();
+    return qr && tagLayout(this.printSize(), qr.inches, this.copies(), this.tagName());
+  });
+  readonly printedInches = computed(() => Math.round((this.layout()?.code ?? 0) * 100) / 100);
+  readonly tooManyToFill = computed(() => this.printSize() === 'fill' && this.layout()?.width === null);
+
+  private tags?: HTMLElement;
 
   constructor() {
     effect(onCleanup => {
@@ -89,10 +108,10 @@ export class MessageBuilderComponent {
         }
       });
     });
-    effect(() => this.updateTag());
+    effect(() => this.updateTags());
 
     inject(DestroyRef).onDestroy(() => {
-      this.tag?.remove();
+      this.tags?.remove();
       clearTimeout(this.copiedTimer);
     });
   }
@@ -180,6 +199,14 @@ export class MessageBuilderComponent {
     return messageUrl('', code);
   }
 
+  setCopies(event: Event): void {
+    this.copiesText.set((event.target as HTMLInputElement).value);
+  }
+
+  setPrintSize(event: Event): void {
+    this.printSize.set((event.target as HTMLSelectElement).value as PrintSize);
+  }
+
   print(): void {
     this.remember();
     this.document.defaultView?.print();
@@ -262,25 +289,38 @@ export class MessageBuilderComponent {
   }
 
   /**
-   * What prints: the name with the code under it. It sits straight in the body, hidden on screen, so printing can
-   * hide the whole app around it (`.print-tag` in styles.scss).
+   * What prints: the name with the code under it, once per copy. They sit straight in the body, hidden on screen, so
+   * printing can hide the whole app around them and fill each page (`.print-tags` in styles.scss).
    */
-  private updateTag(): void {
+  private updateTags(): void {
     const qr = this.qr();
-    this.tag?.remove();
-    this.tag = undefined;
-    if (!qr) {
+    const layout = this.layout();
+    this.tags?.remove();
+    this.tags = undefined;
+    if (!qr || !layout) {
       return;
     }
 
     const tag = this.document.createElement('div');
     tag.className = 'print-tag';
     const name = this.document.createElement('p');
-    name.textContent = `TO: ${this.text().to.trim()}`;
+    name.textContent = this.tagName();
+    name.style.fontSize = `${layout.font}pt`;
     const code = this.document.createElement('div');
-    code.innerHTML = qrCodeSvg(qr); // only numbers and path commands, nothing typed
+    code.innerHTML = qrCodeSvg({ ...qr, inches: layout.code }); // only numbers and path commands, nothing typed
     tag.append(name, code);
-    this.document.body.append(tag);
-    this.tag = tag;
+    if (layout.width === null) {
+      tag.style.maxWidth = `${Math.max(3, layout.code)}in`;
+      // Several fit more to a page with the name wrapped over the code instead of on one wide line
+      tag.style.width = this.copies() > 1 ? 'min-content' : '';
+    } else {
+      tag.style.width = `${layout.width}in`;
+    }
+
+    const tags = this.document.createElement('div');
+    tags.className = 'print-tags';
+    tags.append(tag, ...Array.from({ length: this.copies() - 1 }, () => tag.cloneNode(true)));
+    this.document.body.append(tags);
+    this.tags = tags;
   }
 }

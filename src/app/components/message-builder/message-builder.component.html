@@ -77,7 +77,10 @@
           } @else if (this.code() !== null && !this.qr()) {
             <p class="hint warning">Too long for a code that prints well. Shorten the message or remove a photo.</p>
           } @else if (this.qr(); as qr) {
-            <p class="hint">Prints {{ qr.inches }} in wide. Shorter messages print smaller. Leave the white edge on when you cut it out.</p>
+            <p class="hint">Prints {{ this.printedInches() }} in wide. Shorter messages print smaller. Leave the white edge on when you cut it out.</p>
+            @if (this.tooManyToFill()) {
+              <p class="hint warning">Too many copies to stretch on one page, so they print at normal size.</p>
+            }
           }
         </div>
         @if (this.qr(); as qr) {
@@ -87,6 +90,19 @@
             <path fill="#000" [attr.d]="qr.path" />
           </svg>
           <div class="actions">
+            <label class="print-option">
+              <span>Copies</span>
+              <input type="number" inputmode="numeric" min="1" [max]="this.maxCopies" [value]="this.copiesText()"
+                (input)="this.setCopies($event)" (change)="this.copiesText.set('' + this.copies())">
+            </label>
+            <label class="print-option">
+              <span>Size</span>
+              <select (change)="this.setPrintSize($event)">
+                @for (size of this.printSizes; track size.value) {
+                  <option [value]="size.value" [selected]="size.value === this.printSize()">{{ size.label }}</option>
+                }
+              </select>
+            </label>
             <button type="button" class="action primary" (click)="this.print()">Print</button>
             <button type="button" class="action" (click)="this.copyLink()">{{ this.copied() ? 'Copied' : 'Copy link' }}</button>
             <button type="button" class="action" (click)="this.downloadPng()">Download PNG</button>

@@ -220,6 +220,28 @@ ol {
   margin-top: var(--space-3);
 }
 
+.print-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+
+  input {
+    width: 4.5em;
+  }
+
+  input,
+  select {
+    padding: var(--space-2);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+}
+
 .action {
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-body);

@@ -119,7 +119,7 @@ describe('MessageBuilderComponent', () => {
     await fill();
     click('Print');
 
-    const tags = document.querySelectorAll('body > .print-tag');
+    const tags = document.querySelectorAll('body > .print-tags > .print-tag');
     expect(print).toHaveBeenCalledOnce();
     expect(tags.length).toBe(1);
     expect(tags[0].textContent).toBe('TO: The Smith Family');
@@ -127,6 +127,49 @@ describe('MessageBuilderComponent', () => {
 
     fixture.destroy();
     expect(document.querySelector('.print-tag')).toBeNull();
+  });
+
+  it('should print as many copies as asked for, from 1 to the most allowed', async () => {
+    await fill();
+    const printed = () => document.querySelectorAll('body > .print-tags > .print-tag').length;
+    const copies = element.querySelector<HTMLInputElement>('.print-option input')!;
+
+    type('Copies', '12');
+    expect(printed()).toBe(12);
+    expect(document.querySelectorAll('.print-tag svg').length).toBe(12);
+
+    type('Copies', '5000');
+    expect(printed()).toBe(fixture.componentInstance.maxCopies);
+
+    type('Copies', '');
+    expect(copies.value).toBe('');
+    expect(printed()).toBe(1);
+    copies.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(copies.value).toBe('1');
+  });
+
+  it('should print at the size picked, and say when copies are too many to stretch', async () => {
+    await fill();
+    const width = () => parseFloat(document.querySelector('.print-tag svg')!.getAttribute('width')!);
+    const pick = (size: string) => {
+      const select = element.querySelector<HTMLSelectElement>('.print-option select')!;
+      select.value = size;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const normal = width();
+
+    pick('extra-large');
+    expect(width()).toBe(normal * 2);
+    pick('fill');
+    expect(width()).toBeGreaterThan(7);
+    expect(element.querySelector('[role=status] .hint')!.textContent).toContain(`Prints ${fixture.componentInstance.printedInches()} in`);
+    expect(element.querySelector('.warning')).toBeNull();
+
+    type('Copies', '100');
+    expect(width()).toBe(normal);
+    expect(element.querySelector('.warning')!.textContent).toContain('normal size');
   });
 
   it('should warn instead of making a code when the message is too long', async () => {
