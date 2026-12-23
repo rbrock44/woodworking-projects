@@ -2,6 +2,7 @@
 // as a name or description changes length.
 .project-meta {
   --meta-gutter: 5rem;
+  --title-size: clamp(1.25rem, 4vw, var(--text-2xl));
 
   flex: none;
   // Only space-2 at the foot: the viewer below adds its own space-4 margin, and the two used to stack
@@ -32,11 +33,17 @@
   max-width: 68ch;
 }
 
-// The name and the whole project's favorite control share the top line of the column
+// The name and the whole project's favorite control share the top line of the column. Centred rather than
+// sat on a shared baseline: the name is pulled up off its own baseline to meet the year box, and the pill
+// has to come with it instead of staying behind.
 .meta-title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
+  // The display face leaves room above its capitals, which drops the name below the year box beside it.
+  // Lifting the whole row by that much lines the two up by eye, and carries the pill and the description
+  // with it rather than leaving them behind.
+  margin-top: calc(var(--title-size) * -0.18);
   gap: var(--space-2) var(--space-3);
 }
 
@@ -80,12 +87,9 @@
 .project-title {
   flex: 1 1 auto;
   min-width: 0;
-  // The display face leaves room above its capitals, which drops the name below the year box beside it.
-  // Pulling it back up by that much lines the two up by what you can see rather than by the text box.
-  // In em, so it keeps up with the font-size clamp below.
-  margin: -0.18em 0 0;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 4vw, var(--text-2xl));
+  font-size: var(--title-size);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
