@@ -24,23 +24,22 @@
         </div>
       }
       <div class="meta-body">
-        <div class="meta-title-row">
-          <h1 class="project-title">{{ project.name }}</h1>
-          @let projectFavorite = this.isFavorite();
-          <!-- The whole project, unlike the round photo hearts on each photo: a labelled pill beside its name -->
-          <button type="button" class="project-favorite" [class.favorited]="projectFavorite"
-            [attr.aria-pressed]="projectFavorite"
-            [attr.aria-label]="(projectFavorite ? 'Remove the project ' : 'Add the project ') + project.name + (projectFavorite ? ' from favorites' : ' to favorites')"
-            (click)="this.favoriteToggle.emit()">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-            <span aria-hidden="true">{{ projectFavorite ? 'Project favorited' : 'Favorite this project' }}</span>
-          </button>
-        </div>
+        <h1 class="project-title">{{ project.name }}</h1>
         @if (desc != undefined && desc != '') {
           <p class="meta-desc">{{ desc }}</p>
         }
       </div>
     </div>
+    @let projectFavorite = this.isFavorite();
+    <!-- The whole project, unlike the round photo hearts on each photo: a labelled pill on its own line,
+         under the name it belongs to rather than off at the right-hand end of the text. -->
+    <button type="button" class="project-favorite" [class.favorited]="projectFavorite"
+      [attr.aria-pressed]="projectFavorite"
+      [attr.aria-label]="(projectFavorite ? 'Remove the project ' : 'Add the project ') + project.name + (projectFavorite ? ' from favorites' : ' to favorites')"
+      (click)="this.favoriteToggle.emit()">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+      <span aria-hidden="true">{{ projectFavorite ? 'Project favorited' : 'Favorite this project' }}</span>
+    </button>
   } @else {
     <!-- A year, All or Favorites view has no name, so what's open is the heading itself and there's no gutter -->
     <h1 class="project-title">{{ this.year() }}</h1>

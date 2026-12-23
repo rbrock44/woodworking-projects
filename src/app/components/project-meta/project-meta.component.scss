@@ -1,5 +1,6 @@
-// Everything hangs off one fixed left edge. Nothing is centred, so nothing shifts
-// as a name or description changes length.
+// The name, the year and the description all hang off one fixed left edge, so nothing shifts
+// as a name or description changes length. Only the favorite pill is centred, and it sits on a
+// line of its own where it has nothing to push around.
 .project-meta {
   --meta-gutter: 5rem;
   --title-size: clamp(1.25rem, 4vw, var(--text-2xl));
@@ -26,25 +27,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-// Held to a readable measure, so on a wide screen the favorite pill stops at the end of the text
-// column instead of drifting off to the far edge, away from the name it belongs to.
+// Held to a readable measure, so a long name wraps at a comfortable line length on a wide screen
+// instead of running the full width of the card.
 .meta-body {
   min-width: 0;
   max-width: 68ch;
-}
-
-// The name and the whole project's favorite control share the top line of the column. Centred rather than
-// sat on a shared baseline: the name is pulled up off its own baseline to meet the year box, and the pill
-// has to come with it instead of staying behind.
-.meta-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   // The display face leaves room above its capitals, which drops the name below the year box beside it.
-  // Lifting the whole row by that much lines the two up by eye, and carries the pill and the description
-  // with it rather than leaving them behind.
+  // Lifting the column by that much lines the two up by eye, and carries the description with it rather
+  // than leaving it behind.
   margin-top: calc(var(--title-size) * -0.18);
-  gap: var(--space-2) var(--space-3);
 }
 
 // The year over a box for each month it was built in, as stamped marks rather than "Year:" and "Built:" labels.
@@ -85,7 +76,6 @@
 }
 
 .project-title {
-  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
   font-family: var(--font-display);
@@ -106,12 +96,14 @@
 }
 
 // Favorites the whole project: a labelled outline pill, so it never reads as one of the round photo hearts.
-// Sits at the end of the name's line, and wraps under the name on narrow screens.
+// On its own line under the name and centred across the card, rather than pushed to the right-hand end of
+// the text column, which left it stranded a long way from the name it acts on.
 .project-favorite {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin-left: auto;
+  width: fit-content;
+  margin: var(--space-2) auto 0;
   padding: 2px var(--space-3) 2px var(--space-2);
   font: inherit;
   font-size: var(--text-xs);
@@ -143,12 +135,5 @@
       fill: var(--color-heart);
       stroke: var(--color-heart);
     }
-  }
-}
-
-// Once the pill wraps onto its own line, line it up with the title rather than pushing it to the right
-@media (max-width: 560px) {
-  .project-favorite {
-    margin-left: 0;
   }
 }
