@@ -160,10 +160,22 @@
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/hammer/20231027_2316-900x1200.webp</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1346-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/christmas/20240218_2321-900x1200.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220429_1548-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1946-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/shelves/20220810_2104-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221201_0000-900x1200.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2021/bed-frame/20210206_1656-900x1200.webp</image:loc>
@@ -1397,12 +1409,124 @@
   </url>
   <url>
     <loc>https://woodworking-projects.ryan-brock.com/2022/</loc>
-    <lastmod>2022-04-29</lastmod>
+    <lastmod>2022-12-01</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221201_0000-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2307-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2308-900x1200.webp</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220429_1548-900x1200.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2307-900x1200.webp</image:loc>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0114-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0115-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220617_1914-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1945-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1946-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/shelves/20220810_2104-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221111_2103-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/cedar-swing/</loc>
+    <lastmod>2022-12-01</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221201_0000-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221111_2103-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/cedar-swing/photo/20221111_2103/</loc>
+    <lastmod>2022-11-11</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221111_2103-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/cedar-swing/photo/20221201_0000/</loc>
+    <lastmod>2022-12-01</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221201_0000-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/photo/20220810_2104/</loc>
+    <lastmod>2022-08-10</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/shelves/20220810_2104-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/</loc>
+    <lastmod>2022-06-24</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1946-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0114-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0115-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220617_1914-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1945-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/photo/20220616_0114/</loc>
+    <lastmod>2022-06-16</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0114-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/photo/20220616_0115/</loc>
+    <lastmod>2022-06-16</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0115-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/photo/20220617_1914/</loc>
+    <lastmod>2022-06-17</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220617_1914-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/photo/20220624_1945/</loc>
+    <lastmod>2022-06-24</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1945-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/planter-bench/photo/20220624_1946/</loc>
+    <lastmod>2022-06-24</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1946-900x1200.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -1414,12 +1538,22 @@
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2307-900x1200.webp</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2308-900x1200.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://woodworking-projects.ryan-brock.com/2022/raised-garden-bed/photo/20220422_2307/</loc>
     <lastmod>2022-04-22</lastmod>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2307-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2022/raised-garden-bed/photo/20220422_2308/</loc>
+    <lastmod>2022-04-22</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2308-900x1200.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -1557,6 +1691,15 @@
     </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/hammer/20231027_2316-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1344-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1345-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1346-900x1200.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/christmas/20230730_0220-900x1200.webp</image:loc>
@@ -2148,6 +2291,40 @@
     <lastmod>2023-10-27</lastmod>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/hammer/20231027_2316-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2023/lathe/</loc>
+    <lastmod>2023-10-31</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1346-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1344-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1345-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2023/lathe/photo/20231031_1344/</loc>
+    <lastmod>2023-10-31</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1344-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2023/lathe/photo/20231031_1345/</loc>
+    <lastmod>2023-10-31</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1345-900x1200.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://woodworking-projects.ryan-brock.com/2023/lathe/photo/20231031_1346/</loc>
+    <lastmod>2023-10-31</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1346-900x1200.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -6861,6 +7038,15 @@
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/hammer/20231027_2316-900x1200.webp</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1344-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1345-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/lathe/20231031_1346-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2023/christmas/20230730_0220-900x1200.webp</image:loc>
     </image:image>
     <image:image>
@@ -6930,7 +7116,34 @@
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2307-900x1200.webp</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220422_2308-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/raised-garden-bed/20220429_1548-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0114-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220616_0115-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220617_1914-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1945-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/planter-bench/20220624_1946-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/shelves/20220810_2104-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221111_2103-900x1200.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2022/cedar-swing/20221201_0000-900x1200.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/rbrock44/woodworking-projects-images/master/2021/bed-frame/20210205_2227-900x1200.webp</image:loc>
