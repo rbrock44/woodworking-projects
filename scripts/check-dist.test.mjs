@@ -84,6 +84,17 @@ describe('pages', () => {
   });
 });
 
+describe('messages', () => {
+  it('should have prerendered both pages, kept out of search and linked from nowhere', () => {
+    for (const path of ['/message/', '/message/new/']) {
+      const page = pages.find(page => page.path === path);
+      assert.ok(page, `${path} is missing`);
+      assert.equal(meta(page.html, 'robots'), 'noindex');
+    }
+    assert.deepEqual(pages.filter(page => /href="\/?message/.test(page.html)).map(page => page.path), []);
+  });
+});
+
 describe('404 shell and domain', () => {
   it("should exist with the home page's title", () => {
     const shell = readFileSync(join(dist, '404.html'), 'utf8');

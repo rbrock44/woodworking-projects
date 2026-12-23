@@ -51,6 +51,22 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   `AppComponent.updateSeo` describes the photo page while one is shown. Previous/next links to loose photos and
   `photoClick` go to photo pages
 
+## Personal messages
+
+- `/message/#<code>` (`message-page`) shows a gift's message and chosen photos; `/message/new` (`message-builder`) writes
+  one and makes its QR code. Both are `noindex`, linked from nowhere, and must stay so. `ViewStateService.messageView`
+  holds which is open; the reading page hides the top bar and command palette. `message-card` draws the message for both
+- There's no storage: the whole message is in the code after the `#` (`constant/message-link.ts`), which never reaches a
+  server. Codes are printed on gifts, so **every format ever released must keep opening**: `message-link.spec.ts` holds
+  fixed codes that must never be updated. Change the format by adding a new format letter
+- A photo is stored as its name plus a 2-character hash of its project (a few names repeat); a renamed project still
+  matches by name, a deleted photo is skipped. Renaming photo files in the images repo breaks printed codes
+- The code uses only characters in QR's alphanumeric set, which keeps the printed code small. `constant/qr-code.ts` picks
+  the printed size from the number of squares and refuses anything over `MAX_QR_INCHES`
+- The builder is loaded with `@defer`, so `qrcode-generator` stays out of the main bundle. Codes always point at
+  `SITE_URL`, even when made on localhost. Printing shows only `.print-tag`, put in the body by the builder and styled in
+  `styles.scss`. `SavedMessagesService` keeps made messages in `localStorage` (`saved-messages`)
+
 ## Architecture
 
 - `GalleryService` holds the gallery as loaded (`data`, `dataLoaded`, `load`), the home search and everything that

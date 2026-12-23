@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Image, PhotoPlace, Project, ProjectsByYear } from '../type/project.type';
 import { ALL, FAVORITES, createImageForAll, extractImagesByYear, projectMonthRange, projectMonths } from '../constant/constants';
-import { adjacentLinks, favoriteProjectsAtPaths, isPhotoFavoritePath, isYearSegment, photosAtPaths, projectPath, STATS_SEGMENT } from '../constant/project-url';
+import { adjacentLinks, favoriteProjectsAtPaths, isPhotoFavoritePath, isYearSegment, MessageView, messageViewPath, photosAtPaths, projectPath, STATS_SEGMENT } from '../constant/project-url';
 import { FavoritesService } from './favorites.service';
 import { GalleryService } from './gallery.service';
 
@@ -19,6 +19,8 @@ export class ViewStateService {
   readonly selectedYear = signal('');
   readonly isImageEnlarged = signal(false);
   readonly showStats = signal(false);
+  /** Reading a gift's personal message or writing one; null for every other view. */
+  readonly messageView = signal<MessageView | null>(null);
   /** Section headings for the Favorites grid's pictures, empty for every other view. */
   readonly selectedSections = signal<ReadonlyMap<Image, string>>(new Map());
   /** The photo the single view shows, null for the grid. */
@@ -74,10 +76,14 @@ export class ViewStateService {
       : null;
   });
 
-  /** The path of the open view: a project or year, stats, or home. */
+  /** The path of the open view: a project or year, stats, a message, or home. */
   readonly selectedPath = computed(() => {
     if (this.showStats()) {
       return `/${STATS_SEGMENT}`;
+    }
+    const message = this.messageView();
+    if (message) {
+      return messageViewPath(message);
     }
     const project = this.selectedProject();
     return project ? projectPath(this.selectedYear(), project.name) : '/';
@@ -87,6 +93,7 @@ export class ViewStateService {
     this.sharedPaths.set([]);
     this.selectedSections.set(sections);
     this.showStats.set(false);
+    this.messageView.set(null);
     this.selectedProject.set(project);
     this.selectedYear.set(year);
   }
@@ -97,6 +104,7 @@ export class ViewStateService {
     this.selectedProject.set(undefined);
     this.selectedYear.set('');
     this.showStats.set(false);
+    this.messageView.set(null);
     this.isImageEnlarged.set(false);
   }
 
@@ -104,6 +112,7 @@ export class ViewStateService {
     this.sharedPaths.set([]);
     this.selectedProject.set(undefined);
     this.selectedYear.set('');
+    this.messageView.set(null);
     this.showStats.set(true);
   }
 

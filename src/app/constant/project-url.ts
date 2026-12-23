@@ -105,6 +105,24 @@ export function isStatsPath(path: string): boolean {
     return path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '') === STATS_SEGMENT;
 }
 
+/** The path segment for a gift's personal message, which is packed in the link after a `#`. */
+export const MESSAGE_SEGMENT: string = 'message';
+
+/** The segment after it for the page that writes one. Linked from nowhere on purpose. */
+export const NEW_MESSAGE_SEGMENT: string = 'new';
+
+export type MessageView = 'read' | 'new';
+
+/** `/message` to read one, `/message/new` to write one, null for any other path. */
+export function messageViewOf(path: string): MessageView | null {
+    const clean = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
+    return clean === MESSAGE_SEGMENT ? 'read' : clean === `${MESSAGE_SEGMENT}/${NEW_MESSAGE_SEGMENT}` ? 'new' : null;
+}
+
+export function messageViewPath(view: MessageView): string {
+    return view === 'read' ? `/${MESSAGE_SEGMENT}` : `/${MESSAGE_SEGMENT}/${NEW_MESSAGE_SEGMENT}`;
+}
+
 /** A plain left click; anything with a modifier is left to the browser so links open in new tabs. */
 export function isPlainLeftClick(event: MouseEvent): boolean {
     return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;

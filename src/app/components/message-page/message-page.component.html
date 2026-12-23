@@ -1,0 +1,12 @@
+<div class="message-page">
+  @if (this.content(); as content) {
+    <app-message-card [content]="content" [photos]="this.photos()" (placeSelect)="this.placeSelect.emit($event)">
+    </app-message-card>
+  } @else if (this.content() === null) {
+    <h1 class="message-status">This message can't be read</h1>
+    <p class="message-hint">Part of its link is missing. Try scanning the code again.</p>
+  } @else {
+    <h1 class="message-status">Opening your message</h1>
+  }
+  <a class="all-work" href="/" (click)="this.homeClick($event)">See all of my work</a>
+</div>

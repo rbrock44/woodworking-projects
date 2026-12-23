@@ -13,6 +13,7 @@ import { FavoritesService } from './services/favorites.service';
 import { PALETTE_LABEL } from './services/command-palette.service';
 import { ALL, FAVORITES } from './constant/constants';
 import { ProjectsByYear } from './type/project.type';
+import { EMPTY_MESSAGE, encodeMessage } from './constant/message-link';
 
 const FAVORITES_STORAGE_KEY = 'favorite-projects';
 
@@ -817,6 +818,46 @@ describe('AppComponent', () => {
       next.dispatchEvent(click);
 
       expect(app.selectedProject()?.name).toEqual('Oak Bench');
+    });
+  });
+
+  describe('messages', () => {
+    const content = { ...EMPTY_MESSAGE, to: 'The Smiths', message: 'Hello', photos: [] as string[] };
+
+    it('should show the message in the link on its own, without the site tools', async () => {
+      const { fixture, app, location } = await openAt(`/message#${await encodeMessage(content)}`);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('h1').textContent).toBe('For The Smiths');
+      });
+
+      expect(app.messageView()).toBe('read');
+      expect(location.path(true)).toContain('#');
+      expect(fixture.nativeElement.querySelector('.top-bar, app-command-palette, app-project-list')).toBeNull();
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    });
+
+    it("should open a photo's project, and home, from a message", async () => {
+      const { fixture, app, location } = await openAt(`/message#${await encodeMessage(content)}`);
+      app.openPlace([...app.placesByUrl().values()].find(place => place.project === 'Oak Bench')!);
+      fixture.detectChanges();
+      expect(location.path()).toBe('/2023/oak-bench');
+      expect(app.messageView()).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-message-page')).toBeNull();
+
+      app.homeClick();
+      expect(location.path()).toBe('/');
+    });
+
+    it('should open the page that writes one only from its address', async () => {
+      const { fixture } = await openAt('/message/new');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('app-message-builder')).not.toBeNull();
+      });
+      fixture.componentInstance.homeClick();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('a[href*="message"]')).toBeNull();
     });
   });
 });

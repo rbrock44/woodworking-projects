@@ -44,6 +44,7 @@ describe('accessibility', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     await settle();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const results = await axe.run(fixture.nativeElement as HTMLElement, {
@@ -62,6 +63,8 @@ describe('accessibility', () => {
     ["a loose photo's page", '/2024/photo/20241101_0900'],
     ['everything', '/all'],
     ['stats', '/stats'],
+    ['a message', '/message#BVDBDV4F0GYWE71W2Z'],
+    ['writing a message', '/message/new'],
   ]) {
     it(`should have no violations on ${name}`, async () => {
       expect(await violations(url)).toEqual([]);

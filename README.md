@@ -41,6 +41,7 @@ This is an angular frontend, prerendered to static pages at build time (one per 
 - `Search` - Filter projects by name, year or description on the home page, or photos within a project
 - `Favorites` - Two kinds, both kept in this browser: a whole project (the heart on its home page row, or `Favorite this project` beside its name on its own page), or a single photo, in a project or not (the heart on its tile in any grid or on the home page, or beside `Back` while it's open). The `Favorites` group and its `All` show them apart, projects under one heading and photos under another; a favorited photo opens where it lives, in its project at that photo. `Share` makes a link carrying both kinds
 - `Where it's from` - In views that mix projects (a year's `All`, `Favorites`) each photo tile names its project; a photo in no project shows nothing extra
+- `Personal Message` - Go to `/message/new` (typed in, nothing links to it) to write a message for a gift, pick any photos to go with it (drag them into order) and print `TO:` and a QR code to cut out. Scanning it opens the message with only those photos. The message is packed in the link itself and stored nowhere else, so a printed code can't be edited; messages made in a browser are listed there to use again
 - `Jump` - Press `Ctrl K` (or the `Jump` button) to jump straight to any project, or to any photo that belongs to no project
 
 ---

@@ -1,0 +1,120 @@
+<div class="builder">
+  <h1>New message</h1>
+
+  <div class="columns">
+    <div class="column">
+      <section aria-label="Message">
+        <label class="field">
+          <span>To</span>
+          <input type="text" autocomplete="off" placeholder="The Smith Family" [value]="this.text().to"
+            (input)="this.setField('to', $event)">
+        </label>
+        <label class="field">
+          <span>Message</span>
+          <textarea rows="6" [value]="this.text().message" (input)="this.setField('message', $event)"></textarea>
+        </label>
+      </section>
+
+      <section aria-labelledby="builder-photos">
+        <h2 id="builder-photos">Photos</h2>
+        @if (this.selected().length > 0) {
+          <p class="hint">Drag photos into order.</p>
+          <ol class="selected" (pointerdown)="this.startDrag($event)" (pointermove)="this.drag($event)"
+            (pointerup)="this.endDrag()" (pointercancel)="this.endDrag()" (lostpointercapture)="this.endDrag()">
+            @for (place of this.selected(); track place.path; let index = $index, first = $first, last = $last) {
+              <li [class.dragging]="this.dragging() === place.path">
+                <img [src]="this.thumbnail(place)" [alt]="this.altText(place)" draggable="false">
+                <div class="selected-actions">
+                  <button type="button" [disabled]="first" [attr.aria-label]="'Move photo ' + (index + 1) + ' earlier'"
+                    (click)="this.movePhoto(index, -1)">&#8592;</button>
+                  <button type="button" [disabled]="last" [attr.aria-label]="'Move photo ' + (index + 1) + ' later'"
+                    (click)="this.movePhoto(index, 1)">&#8594;</button>
+                  <button type="button" [attr.aria-label]="'Remove photo ' + (index + 1)"
+                    (click)="this.togglePhoto(place)">&#10005;</button>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+        <app-search-bar placeholder="Search photos" label="Search photos by year, project or description"
+          resultNoun="photo" [value]="this.photoSearch()" [resultCount]="this.matchingPlaces().length"
+          [totalCount]="this.photoCount()" (valueChange)="this.photoSearch.set($event)">
+        </app-search-bar>
+        <ul class="albums">
+          @for (album of this.albums(); track album.key) {
+            @let open = this.openAlbums().has(album.key);
+            <li>
+              <button type="button" class="album" [attr.aria-expanded]="open" (click)="this.toggleAlbum(album.key)">
+                <span>{{ album.name }}</span>
+                <span class="album-count">{{ album.places.length }}</span>
+              </button>
+              @if (open) {
+                <div class="album-photos">
+                  @for (place of album.places; track place.path) {
+                    @let position = this.position(place);
+                    <button type="button" class="pick" [class.picked]="position > 0" [attr.aria-pressed]="position > 0"
+                      (click)="this.togglePhoto(place)">
+                      <img [src]="this.thumbnail(place)" [alt]="this.altText(place)" loading="lazy">
+                      @if (position > 0) {
+                        <span class="pick-position" aria-hidden="true">{{ position }}</span>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="column">
+      <section aria-labelledby="builder-code">
+        <h2 id="builder-code">QR code</h2>
+        <div role="status">
+          @if (this.missing().length > 0) {
+            <p class="hint">Still needs {{ this.missing().join(', ') }}.</p>
+          } @else if (this.code() !== null && !this.qr()) {
+            <p class="hint warning">Too long for a code that prints well. Shorten the message or remove a photo.</p>
+          } @else if (this.qr(); as qr) {
+            <p class="hint">Prints {{ qr.inches }} in wide. Shorter messages print smaller. Leave the white edge on when you cut it out.</p>
+          }
+        </div>
+        @if (this.qr(); as qr) {
+          <svg class="code" role="img" aria-label="QR code for this message" shape-rendering="crispEdges"
+            [attr.viewBox]="'0 0 ' + qr.size + ' ' + qr.size">
+            <path fill="#fff" [attr.d]="'M0 0h' + qr.size + 'v' + qr.size + 'H0z'" />
+            <path fill="#000" [attr.d]="qr.path" />
+          </svg>
+          <div class="actions">
+            <button type="button" class="action primary" (click)="this.print()">Print</button>
+            <button type="button" class="action" (click)="this.copyLink()">{{ this.copied() ? 'Copied' : 'Copy link' }}</button>
+            <button type="button" class="action" (click)="this.downloadPng()">Download PNG</button>
+            <button type="button" class="action" (click)="this.downloadSvg()">Download SVG</button>
+            <a class="action" target="_blank" [href]="this.previewPath(this.code()!)">Open message</a>
+          </div>
+        }
+      </section>
+
+      <section aria-labelledby="builder-preview">
+        <h2 id="builder-preview">Preview</h2>
+        <app-message-card [content]="this.content()" [photos]="this.selected()" [preview]="true"></app-message-card>
+      </section>
+
+      @if (this.saved().length > 0) {
+        <section aria-labelledby="builder-saved">
+          <h2 id="builder-saved">Made in this browser</h2>
+          <ul class="saved">
+            @for (message of this.saved(); track message.code) {
+              <li>
+                <span class="saved-name">{{ message.to }} <span class="album-count">{{ message.saved }}</span></span>
+                <button type="button" class="action" [attr.aria-label]="'Use again: ' + message.to" (click)="this.reuse(message)">Use again</button>
+                <button type="button" class="action" [attr.aria-label]="'Remove: ' + message.to" (click)="this.forget(message)">Remove</button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+</div>

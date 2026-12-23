@@ -1,0 +1,263 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.builder {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-2) var(--space-4);
+  overflow-y: auto;
+}
+
+h1,
+h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-6);
+}
+
+.column {
+  min-width: 0;
+}
+
+section + section {
+  margin-top: var(--space-6);
+}
+
+.field {
+  display: block;
+  margin-bottom: var(--space-3);
+
+  span {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-accent);
+    }
+  }
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  img {
+    display: block;
+    width: 96px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    cursor: grab;
+    user-select: none;
+    // A finger on a photo drags it rather than scrolling the page
+    touch-action: none;
+  }
+
+  .dragging img {
+    cursor: grabbing;
+    opacity: 0.6;
+    outline: 3px solid var(--color-accent);
+  }
+}
+
+.selected-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+
+  button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.albums {
+  max-height: 460px;
+  margin-top: var(--space-3);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.album {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--color-surface-hover);
+  }
+}
+
+.album-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.album-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.pick {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  &.picked {
+    border-color: var(--color-accent);
+  }
+}
+
+.pick-position {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 24px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-accent);
+  border-radius: 12px;
+}
+
+.hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.warning {
+  color: var(--color-accent-hover);
+}
+
+.code {
+  display: block;
+  width: min(100%, 260px);
+  border-radius: var(--radius-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.action {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &.primary {
+    color: var(--color-ink);
+    background: var(--color-accent);
+  }
+}
+
+.saved li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.saved-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// Phones scroll the page (see styles.scss)
+@media (max-width: 750px), (max-height: 500px) {
+  .builder {
+    overflow-y: visible;
+  }
+}

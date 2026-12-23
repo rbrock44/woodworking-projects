@@ -202,3 +202,41 @@ html:has(app-image-overlay, app-command-palette .palette, dialog:modal) {
     opacity: 1;
   }
 }
+
+// The printed tag for a message's QR code, put straight in the body by MessageBuilderComponent: never on screen, and
+// the only thing on paper while it's there
+.print-tag {
+  display: none;
+}
+
+@media print {
+  html:has(.print-tag),
+  body:has(> .print-tag) {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  body:has(> .print-tag) > :not(.print-tag) {
+    display: none;
+  }
+
+  .print-tag {
+    display: inline-block;
+    max-width: 3in;
+    text-align: center;
+    color: #000;
+
+    p {
+      margin: 0;
+      font-size: 12pt;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+  }
+}

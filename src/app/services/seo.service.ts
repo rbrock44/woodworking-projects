@@ -2,7 +2,7 @@ import { DOCUMENT, Injectable, InjectionToken, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { ALL, FAVORITES, imageAltText, looseImages, photoLabel, projectCover } from '../constant/constants';
-import { isStatsPath, isYearSegment, parsePhotoPath, parseProjectPath, photoUrl, projectPath, projectSlug, STATS_SEGMENT } from '../constant/project-url';
+import { isStatsPath, isYearSegment, messageViewOf, messageViewPath, parsePhotoPath, parseProjectPath, photoUrl, projectPath, projectSlug, STATS_SEGMENT } from '../constant/project-url';
 import { shopStats } from '../constant/stats';
 import { Project, ProjectsByYear } from '../type/project.type';
 
@@ -128,6 +128,17 @@ export function describePage(projectsByYear: ProjectsByYear[], path: string): Pa
       description: `${stats.projectCount} woodworking projects and ${stats.photoCount} photos${span}: projects per year, the most photographed and the longest builds.`,
       image: coverImage(newestProject(projectsByYear)),
       breadcrumbs: [HOME_CRUMB, { name: 'Shop Stats', path: `/${STATS_SEGMENT}` }],
+    };
+  }
+
+  // Personal and packed in the link itself, so there's nothing to index, and no photo to preview it with
+  const message = messageViewOf(path);
+  if (message) {
+    return {
+      path: messageViewPath(message),
+      title: `${message === 'new' ? 'New message' : 'A message for you'} - ${SITE_TITLE}`,
+      description: message === 'new' ? 'Write a personal message to go with a gift.' : 'A personal message about a handmade gift.',
+      noindex: true,
     };
   }
 

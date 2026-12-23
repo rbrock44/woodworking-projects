@@ -1,61 +1,76 @@
 <main class="main">
   <section class="container" [style.--photo-size]="this.photoSizeCss()"
-    [class.full-width]="!!this.selectedProject() || this.showStats() || !this.dataLoaded()"
+    [class.full-width]="!!this.selectedProject() || this.showStats() || !!this.messageView() || !this.dataLoaded()"
     [style.--group-count]="this.filteredProjectsByYear().length + (this.showFavorites() ? 1 : 0)">
-    <div class="top-bar">
-      @if (this.selectedProject() || this.showStats()) {
-        <button type="button" (click)="this.homeClick()" class="home-button" aria-label="Home" title="Home">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9" />
-          </svg>
-        </button>
-      }
-      @if (!this.isImageEnlarged()) {
-        <button type="button" class="jump-button" aria-haspopup="dialog" [attr.aria-label]="this.paletteLabel"
-          [title]="this.paletteLabel + ' (Ctrl K)'" (click)="this.palette.open()">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-4-4" />
-          </svg>
-        </button>
-        @if (!this.showStats()) {
-          <a class="stats-link" href="/stats" aria-label="Stats" title="Stats" (click)="this.statsClick($event)">
+    <!-- Someone reading their message gets the message, not the site's tools -->
+    @if (this.messageView() !== 'read') {
+      <div class="top-bar">
+        @if (this.selectedProject() || this.showStats() || this.messageView()) {
+          <button type="button" (click)="this.homeClick()" class="home-button" aria-label="Home" title="Home">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 20h16" />
-              <path d="M7 16v-5" />
-              <path d="M12 16V5" />
-              <path d="M17 16v-8" />
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9" />
             </svg>
+          </button>
+        }
+        @if (!this.isImageEnlarged()) {
+          <button type="button" class="jump-button" aria-haspopup="dialog" [attr.aria-label]="this.paletteLabel"
+            [title]="this.paletteLabel + ' (Ctrl K)'" (click)="this.palette.open()">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+          </button>
+          @if (!this.showStats()) {
+            <a class="stats-link" href="/stats" aria-label="Stats" title="Stats" (click)="this.statsClick($event)">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16" />
+                <path d="M7 16v-5" />
+                <path d="M12 16V5" />
+                <path d="M17 16v-8" />
+              </svg>
+            </a>
+          }
+          @if (this.selectedProject() && !this.showStats()) {
+            <!-- How big this viewer sees the photos. The two A's show which way the slider runs; the name
+                 behind them is what a screen reader reads out, since a bare step number says nothing. -->
+            <label class="photo-size" title="Photo size (just for you)">
+              <span class="photo-size-label">Photo size</span>
+              <span class="size-glyph small" aria-hidden="true">A</span>
+              <input type="range" class="photo-size-range"
+                [min]="this.photoSizeMin" [max]="this.photoSizeMax" step="1"
+                [value]="this.photoStep()" (input)="this.photoSizeChange($event)"
+                [attr.aria-valuetext]="this.photoSizeName()">
+              <span class="size-glyph large" aria-hidden="true">A</span>
+            </label>
+          }
+          <a class="directory-link" href="https://directory.ryan-brock.com" target="_blank" rel="noopener noreferrer">
+            Directory
           </a>
         }
-        @if (this.selectedProject() && !this.showStats()) {
-          <!-- How big this viewer sees the photos. The two A's show which way the slider runs; the name
-               behind them is what a screen reader reads out, since a bare step number says nothing. -->
-          <label class="photo-size" title="Photo size (just for you)">
-            <span class="photo-size-label">Photo size</span>
-            <span class="size-glyph small" aria-hidden="true">A</span>
-            <input type="range" class="photo-size-range"
-              [min]="this.photoSizeMin" [max]="this.photoSizeMax" step="1"
-              [value]="this.photoStep()" (input)="this.photoSizeChange($event)"
-              [attr.aria-valuetext]="this.photoSizeName()">
-            <span class="size-glyph large" aria-hidden="true">A</span>
-          </label>
-        }
-        <a class="directory-link" href="https://directory.ryan-brock.com" target="_blank" rel="noopener noreferrer">
-          Directory
-        </a>
-      }
-    </div>
+      </div>
+    }
 
     @if (this.showStats()) {
       <app-stats
         [projectsByYear]="this.data().projectsByYear"
         (projectSelect)="this.jumpToProject($event.project, $event.year)">
       </app-stats>
+    } @else if (this.messageView() === 'read') {
+      <app-message-page
+        [code]="this.messageCode()"
+        [photoPlaces]="this.placesByUrl()"
+        (placeSelect)="this.openPlace($event)"
+        (homeSelect)="this.homeClick()">
+      </app-message-page>
+    } @else if (this.messageView() === 'new') {
+      <!-- Its own download, QR library included, which visitors never need -->
+      @defer (on immediate) {
+        <app-message-builder [photoPlaces]="this.placesByUrl()"></app-message-builder>
+      }
     } @else if (!this.selectedProject()) {
       <app-project-list
         [projectsByYear]="this.filteredProjectsByYear()"
@@ -114,10 +129,12 @@
   </app-shared-prompt>
 }
 
-<app-command-palette
-  [projectsByYear]="this.data().projectsByYear"
-  (projectSelect)="this.jumpToProject($event.project, $event.year)"
-  (photoSelect)="this.jumpToPhoto($event.year, $event.image)">
-</app-command-palette>
+@if (this.messageView() !== 'read') {
+  <app-command-palette
+    [projectsByYear]="this.data().projectsByYear"
+    (projectSelect)="this.jumpToProject($event.project, $event.year)"
+    (photoSelect)="this.jumpToPhoto($event.year, $event.image)">
+  </app-command-palette>
+}
 
 <router-outlet/>

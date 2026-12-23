@@ -1,0 +1,37 @@
+@let content = this.content();
+<article class="message-card">
+  @if (content.to) {
+    @if (this.preview()) {
+      <h3 class="message-to">For {{ content.to }}</h3>
+    } @else {
+      <h1 class="message-to">For {{ content.to }}</h1>
+    }
+  }
+  @if (content.message) {
+    <p class="message-text">{{ content.message }}</p>
+  }
+
+  @if (this.photos().length > 0) {
+    <ul class="message-photos">
+      @for (place of this.photos(); track place.path; let index = $index) {
+        <li>
+          <button type="button" class="message-photo" (click)="this.openIndex.set(index)"
+            [attr.aria-label]="'View full screen: ' + this.altText(place)">
+            <img [src]="this.photoUrl(place)" [alt]="this.altText(place)" decoding="async">
+          </button>
+          @if (this.preview()) {
+            <span class="message-place">{{ this.placeName(place) }}</span>
+          } @else {
+            <a class="message-place" [href]="this.placePath(place)" (click)="this.placeClick($event, place)">{{ this.placeName(place) }}</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</article>
+
+@if (this.openPhoto(); as place) {
+  <app-image-overlay [imageSrc]="place.image.url" [imageAlt]="this.altText(place)"
+    (close)="this.openIndex.set(null)" (previous)="this.step(-1)" (next)="this.step(1)">
+  </app-image-overlay>
+}

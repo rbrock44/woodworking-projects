@@ -1,6 +1,6 @@
 import {Component, OnInit, ChangeDetectionStrategy, PLATFORM_ID, TransferState, computed, effect, inject, signal, untracked} from '@angular/core';
 import {RouterOutlet, Router, NavigationEnd} from '@angular/router';
-import {Project, Projects} from "./type/project.type";
+import {PhotoPlace, Project, Projects} from "./type/project.type";
 import {getProjects, prepareProjects, PROJECTS_STATE_KEY} from "./services/project.service";
 import { isPlatformBrowser, Location } from "@angular/common";
 import { filter, firstValueFrom } from 'rxjs';
@@ -11,6 +11,8 @@ import {StatsComponent} from "./components/stats/stats.component";
 import {ProjectMetaComponent} from "./components/project-meta/project-meta.component";
 import {ProjectNavComponent} from "./components/project-nav/project-nav.component";
 import {SharedPromptComponent} from "./components/shared-prompt/shared-prompt.component";
+import {MessagePageComponent} from "./components/message-page/message-page.component";
+import {MessageBuilderComponent} from "./components/message-builder/message-builder.component";
 import {CommandPaletteService, PALETTE_LABEL} from "./services/command-palette.service";
 import {describePage, homePage, PROJECT_LIST, SeoService} from "./services/seo.service";
 import {FavoritesService} from "./services/favorites.service";
@@ -18,7 +20,7 @@ import {GalleryService} from "./services/gallery.service";
 import {ViewStateService} from "./services/view-state.service";
 import {PHOTO_SIZE_MAX, PHOTO_SIZE_MIN, PhotoSizeService} from "./services/photo-size.service";
 import { ALL, FAVORITES, URL_PARAM_SHARED, URL_PARAM_YEAR, looseImages, scrollPageToTop } from './constant/constants';
-import { existingFavoritePaths, isPlainLeftClick, isStatsPath, isYearSegment, parsePhotoPath, parseProjectPath, parseSharedFavorites, PhotoTarget, photoUrl, projectPath, projectSlug, STATS_SEGMENT, viewPathOf } from './constant/project-url';
+import { existingFavoritePaths, isPlainLeftClick, isStatsPath, isYearSegment, messageViewOf, parsePhotoPath, parseProjectPath, parseSharedFavorites, PhotoTarget, photoUrl, projectPath, projectSlug, STATS_SEGMENT, viewPathOf } from './constant/project-url';
 
 @Component({
     selector: 'app-root',
@@ -30,7 +32,9 @@ import { existingFavoritePaths, isPlainLeftClick, isStatsPath, isYearSegment, pa
     StatsComponent,
     ProjectMetaComponent,
     ProjectNavComponent,
-    SharedPromptComponent
+    SharedPromptComponent,
+    MessagePageComponent,
+    MessageBuilderComponent
 ],
     providers: [],
     templateUrl: './app.component.html',
@@ -77,6 +81,9 @@ export class AppComponent implements OnInit {
   readonly selectedYear = this.view.selectedYear;
   readonly isImageEnlarged = this.view.isImageEnlarged;
   readonly showStats = this.view.showStats;
+  readonly messageView = this.view.messageView;
+  /** The message being read, as its link carries it after the `#`. */
+  readonly messageCode = signal('');
   readonly selectedSections = this.view.selectedSections;
   readonly shownImage = this.view.shownImage;
   readonly sharedPaths = this.view.sharedPaths;
@@ -96,6 +103,7 @@ export class AppComponent implements OnInit {
     effect(() => {
       this.selectedProject();
       this.showStats();
+      this.messageView();
       scrollPageToTop();
     });
 
@@ -175,10 +183,14 @@ export class AppComponent implements OnInit {
   private selectFromPath(path: string): void {
     const target = parseProjectPath(path);
     const photo = parsePhotoPath(path);
+    const message = messageViewOf(path);
     const yearGroup = target && this.data().projectsByYear.find(x => x.year === target.year);
 
     if (isStatsPath(path)) {
       this.showStats.set(true);
+    } else if (message) {
+      this.view.messageView.set(message);
+      this.messageCode.set(this.location.path(true).split('#')[1] ?? '');
     } else if (target?.year === FAVORITES) {
       const shared = this.isBrowser ? this.sharedFromPath(path) : [];
       if (shared.length > 0) {
@@ -204,7 +216,7 @@ export class AppComponent implements OnInit {
     }
 
     // A year or project that doesn't exist (or no longer does) falls back to home.
-    if (this.isBrowser && !this.selectedProject() && !this.showStats() && this.pathOnly(path) !== '') {
+    if (this.isBrowser && !this.selectedProject() && !this.showStats() && !this.messageView() && this.pathOnly(path) !== '') {
       this.location.replaceState('/');
     }
 
@@ -332,6 +344,16 @@ export class AppComponent implements OnInit {
     this.view.selectAllProjectsByYear(year);
     this.location.go(projectPath(year));
     this.updateSeo();
+  }
+
+  /** From a message: the project a photo is from, or its year for a photo in no project. */
+  openPlace(place: PhotoPlace): void {
+    const project = this.data().projectsByYear.find(x => x.year === place.year)?.projects.find(p => p.name === place.project);
+    if (project) {
+      this.projectClick(project, place.year);
+    } else {
+      this.allProjectsByYear(place.year);
+    }
   }
 
   /** From the jump palette: open the photo the same way its home page thumbnail does. */
