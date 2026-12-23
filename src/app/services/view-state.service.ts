@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Image, PhotoPlace, Project, ProjectsByYear } from '../type/project.type';
-import { FAVORITES, createImageForAll, extractImagesByYear, projectMonthRange, projectMonths } from '../constant/constants';
+import { ALL, FAVORITES, createImageForAll, extractImagesByYear, projectMonthRange, projectMonths } from '../constant/constants';
 import { adjacentLinks, favoriteProjectsAtPaths, isPhotoFavoritePath, isYearSegment, photosAtPaths, projectPath, STATS_SEGMENT } from '../constant/project-url';
 import { FavoritesService } from './favorites.service';
 import { GalleryService } from './gallery.service';
@@ -165,7 +165,8 @@ export class ViewStateService {
   /** The heart beside an open project's name: favorites the whole project, not the photo shown. */
   toggleProjectFavorite(): void {
     const project = this.selectedProject();
-    if (project?.name) {
+    // All wears a project's name but is the whole gallery, so there is nothing there to favorite
+    if (project?.name && project.name !== ALL) {
       this.favorites.toggle(this.selectedYear(), project);
     }
   }
