@@ -92,9 +92,15 @@
           <div class="actions">
             <label class="print-option">
               <span>Copies</span>
-              <input type="number" inputmode="numeric" min="1" [max]="this.maxCopies" [value]="this.copiesText()"
-                (input)="this.setCopies($event)" (change)="this.copiesText.set('' + this.copies())">
+              <input type="number" inputmode="numeric" min="1" [max]="this.maxCopies" [disabled]="this.sheet() !== null"
+                [value]="this.sheet()?.copies ?? this.copiesText()" (input)="this.setCopies($event)" (change)="this.copiesText.set('' + this.copies())">
             </label>
+            @if (this.printSize() !== 'fill') {
+              <label class="print-option">
+                <input type="checkbox" [checked]="this.fillPaper()" (change)="this.setFillPaper($event)">
+                <span>Fill the paper</span>
+              </label>
+            }
             <label class="print-option">
               <span>Size</span>
               <select (change)="this.setPrintSize($event)">

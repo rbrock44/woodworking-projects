@@ -114,7 +114,7 @@ describe('MessageBuilderComponent', () => {
     expect(LOOSE.project).toBeNull();
   });
 
-  it('should print only TO: and the code, and take them away when left', async () => {
+  it('should print only the name and the code, and take them away when left', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     await fill();
     click('Print');
@@ -122,7 +122,7 @@ describe('MessageBuilderComponent', () => {
     const tags = document.querySelectorAll('body > .print-tags > .print-tag');
     expect(print).toHaveBeenCalledOnce();
     expect(tags.length).toBe(1);
-    expect(tags[0].textContent).toBe('TO: The Smith Family');
+    expect(tags[0].textContent).toBe('The Smith Family');
     expect(tags[0].querySelector('svg')!.getAttribute('width')).toMatch(/^[\d.]+in$/);
 
     fixture.destroy();
@@ -147,6 +147,41 @@ describe('MessageBuilderComponent', () => {
     copies.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(copies.value).toBe('1');
+  });
+
+  it('should print as many as fill the paper, and go back to the copies typed', async () => {
+    await fill();
+    const printed = () => document.querySelectorAll('.print-tag').length;
+    const copies = element.querySelector<HTMLInputElement>('.print-option input')!;
+    const pick = (size: string) => {
+      const select = element.querySelector<HTMLSelectElement>('.print-option select')!;
+      select.value = size;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    const fillPaper = () => element.querySelector<HTMLInputElement>('.print-option input[type=checkbox]');
+    type('Copies', '3');
+
+    fillPaper()!.click();
+    fixture.detectChanges();
+    const full = printed();
+    expect(full).toBeGreaterThan(6);
+    expect(copies.value).toBe(`${full}`);
+    expect(copies.disabled).toBe(true);
+
+    pick('extra-large');
+    expect(printed()).toBeLessThan(full);
+
+    pick('fill');
+    expect(fillPaper()).toBeNull();
+    expect(printed()).toBe(3);
+
+    pick('normal');
+    fillPaper()!.click();
+    fixture.detectChanges();
+    expect(copies.value).toBe('3');
+    expect(copies.disabled).toBe(false);
+    expect(printed()).toBe(3);
   });
 
   it('should print at the size picked, and say when copies are too many to stretch', async () => {

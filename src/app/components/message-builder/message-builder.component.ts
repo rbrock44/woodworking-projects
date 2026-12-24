@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { EMPTY_MESSAGE, MessageContent, decodeMessage, encodeMessage, messageUrl, photoRef, photosAtRefs } from '../../constant/message-link';
 import { createThumbnailImageUrl, filterPhotoPlacesBySearch, imageAltText } from '../../constant/constants';
-import { PRINT_SIZES, PrintSize, tagLayout } from '../../constant/print-layout';
+import { PRINT_SIZES, PrintSize, sheetLayout, tagLayout } from '../../constant/print-layout';
 import { projectSlug } from '../../constant/project-url';
-import { messageQrCode, qrCodeSvg } from '../../constant/qr-code';
+import { messageQrCode, paddedInches, printedQrCodeSvg, qrCodeSvg } from '../../constant/qr-code';
 import { SITE_URL } from '../../services/seo.service';
 import { SavedMessage, SavedMessagesService } from '../../services/saved-messages.service';
 import { PhotoPlace } from '../../type/project.type';
@@ -78,15 +78,23 @@ export class MessageBuilderComponent {
 
   /** The copies field as typed, which may be empty or out of range until it's left. */
   readonly copiesText = signal('1');
+  /** Prints as many as one page holds instead of the copies typed. */
+  readonly fillPaper = signal(false);
   /** How many of the tag to print. */
-  readonly copies = computed(() => Math.min(Math.max(Math.floor(Number(this.copiesText())) || 1, 1), MAX_COPIES));
+  readonly copies = computed(() => this.sheet()?.copies ?? Math.min(Math.max(Math.floor(Number(this.copiesText())) || 1, 1), MAX_COPIES));
   readonly maxCopies = MAX_COPIES;
   readonly printSize = signal<PrintSize>('normal');
   readonly printSizes = PRINT_SIZES;
-  private readonly tagName = computed(() => `TO: ${this.text().to.trim()}`);
+  private readonly tagName = computed(() => this.text().to.trim());
+  /** A page full of tags, null when not filling the paper. Stretched tags fill it already. */
+  readonly sheet = computed(() => {
+    const qr = this.qr();
+    const size = this.printSize();
+    return qr && this.fillPaper() && size !== 'fill' ? sheetLayout(size, paddedInches(qr), this.tagName()) : null;
+  });
   private readonly layout = computed(() => {
     const qr = this.qr();
-    return qr && tagLayout(this.printSize(), qr.inches, this.copies(), this.tagName());
+    return this.sheet()?.layout ?? (qr && tagLayout(this.printSize(), paddedInches(qr), this.copies(), this.tagName()));
   });
   readonly printedInches = computed(() => Math.round((this.layout()?.code ?? 0) * 100) / 100);
   readonly tooManyToFill = computed(() => this.printSize() === 'fill' && this.layout()?.width === null);
@@ -203,6 +211,10 @@ export class MessageBuilderComponent {
     this.copiesText.set((event.target as HTMLInputElement).value);
   }
 
+  setFillPaper(event: Event): void {
+    this.fillPaper.set((event.target as HTMLInputElement).checked);
+  }
+
   setPrintSize(event: Event): void {
     this.printSize.set((event.target as HTMLSelectElement).value as PrintSize);
   }
@@ -307,7 +319,7 @@ export class MessageBuilderComponent {
     name.textContent = this.tagName();
     name.style.fontSize = `${layout.font}pt`;
     const code = this.document.createElement('div');
-    code.innerHTML = qrCodeSvg({ ...qr, inches: layout.code }); // only numbers and path commands, nothing typed
+    code.innerHTML = printedQrCodeSvg(qr, layout.code); // only numbers and path commands, nothing typed
     tag.append(name, code);
     if (layout.width === null) {
       tag.style.maxWidth = `${Math.max(3, layout.code)}in`;

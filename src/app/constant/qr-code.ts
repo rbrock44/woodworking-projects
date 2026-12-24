@@ -12,6 +12,8 @@ export interface QrCode {
 
 /** Blank squares every QR code needs on each side. */
 const QUIET_ZONE = 4;
+/** Blank squares added on each side in print, on top of the quiet zone. */
+const PRINT_PADDING = 4;
 /** Printed width of one square: phones manage less, but not on every printer, paper and curved gift. */
 const SQUARE_MM = 0.4;
 const MIN_INCHES = 1;
@@ -49,8 +51,19 @@ export function messageQrCode(origin: string, code: string): QrCode | null {
     return { size, path, inches };
 }
 
+/** How wide the code prints with its extra blank border, its squares as big as without. */
+export function paddedInches(qr: QrCode): number {
+    return qr.inches * (qr.size + PRINT_PADDING * 2) / qr.size;
+}
+
+/** The code for a printed tag, `inches` wide with its extra blank border. */
+export function printedQrCodeSvg(qr: QrCode, inches: number): string {
+    return qrCodeSvg({ ...qr, inches }, PRINT_PADDING);
+}
+
 /** The code as a standalone SVG file, at its printed size. */
-export function qrCodeSvg(qr: QrCode): string {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${qr.inches}in" height="${qr.inches}in" viewBox="0 0 ${qr.size} ${qr.size}" shape-rendering="crispEdges">`
-        + `<path fill="#fff" d="M0 0h${qr.size}v${qr.size}H0z"/><path fill="#000" d="${qr.path}"/></svg>`;
+export function qrCodeSvg(qr: QrCode, padding = 0): string {
+    const size = qr.size + padding * 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${qr.inches}in" height="${qr.inches}in" viewBox="${-padding} ${-padding} ${size} ${size}" shape-rendering="crispEdges">`
+        + `<path fill="#fff" d="M${-padding} ${-padding}h${size}v${size}h${-size}z"/><path fill="#000" d="${qr.path}"/></svg>`;
 }

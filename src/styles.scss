@@ -211,7 +211,7 @@ html:has(app-image-overlay, app-command-palette .palette, dialog:modal) {
 
 // With each tag's own margin, half an inch of blank paper around the edge. `print-layout.ts` counts on both margins
 @page print-tags {
-  margin: 0.375in;
+  margin: 0.25in;
 }
 
 @media print {
@@ -234,7 +234,7 @@ html:has(app-image-overlay, app-command-palette .palette, dialog:modal) {
   // Inline blocks fill each line, and a line that doesn't fit moves whole to the next page
   .print-tag {
     display: inline-block;
-    margin: 0.125in;
+    margin: 0.25in;
     vertical-align: top;
     break-inside: avoid;
     text-align: center;

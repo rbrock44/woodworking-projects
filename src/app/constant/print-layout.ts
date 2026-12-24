@@ -4,7 +4,7 @@ export const PRINT_SIZES: { value: PrintSize; label: string }[] = [
     { value: 'normal', label: 'Normal' },
     { value: 'large', label: 'Large (1.5x)' },
     { value: 'extra-large', label: 'Extra large (2x)' },
-    { value: 'fill', label: 'Fill the page' },
+    { value: 'fill', label: 'Stretch to fill the page' },
 ];
 
 /** How one printed tag is drawn, in inches but for its text. */
@@ -21,10 +21,10 @@ export interface TagLayout {
  * The room for tags on a sheet of Letter or A4, whichever has less, inside the page margin in styles.scss: a page can't
  * tell what paper it will print on.
  */
-const PAGE_WIDTH = 7.5;
-const PAGE_HEIGHT = 10.2;
+const PAGE_WIDTH = 7.75;
+const PAGE_HEIGHT = 10.45;
 /** Blank paper between two tags: both their margins in styles.scss. */
-const GAP = 0.25;
+const GAP = 0.5;
 
 const NORMAL_FONT = 12;
 const MAX_FONT = 40;
@@ -44,6 +44,16 @@ export function tagLayout(size: PrintSize, inches: number, copies: number, name:
     }
 
     return { code: inches * SCALES[size], width: null, font: NORMAL_FONT * SCALES[size] };
+}
+
+/** As many tags of a size as one page holds, spread evenly across it. */
+export function sheetLayout(size: Exclude<PrintSize, 'fill'>, inches: number, name: string): { layout: TagLayout; copies: number } {
+    const { code, font } = tagLayout(size, inches, 1, name);
+    const longestWord = Math.max(...name.split(/\s+/).map(textWidth)) * font / 72;
+    const columns = Math.max(1, Math.floor(PAGE_WIDTH / (Math.max(code, longestWord) + GAP)));
+    const width = PAGE_WIDTH / columns - GAP;
+    const rows = Math.max(1, Math.floor(PAGE_HEIGHT / (code + nameHeight(name, font, width) + GAP)));
+    return { layout: { code, width, font }, copies: columns * rows };
 }
 
 /** The biggest tags that get every copy onto one page, null when they don't fit on one. */

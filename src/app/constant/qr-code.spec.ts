@@ -1,5 +1,5 @@
 import { EMPTY_MESSAGE, encodeMessage } from './message-link';
-import { MAX_QR_INCHES, messageQrCode, qrCodeSvg } from './qr-code';
+import { MAX_QR_INCHES, messageQrCode, paddedInches, printedQrCodeSvg, qrCodeSvg } from './qr-code';
 
 const ORIGIN = 'https://example.com';
 
@@ -26,5 +26,14 @@ describe('message QR code', () => {
     expect(Math.min(...corners)).toBe(4);
     expect(Math.max(...corners)).toBe(qr.size - 5);
     expect(qrCodeSvg(qr)).toContain(`width="${qr.inches}in"`);
+  });
+
+  it('should print it with twice the blank border and squares as big', () => {
+    const qr = messageQrCode(ORIGIN, 'A1Z')!;
+    const inches = paddedInches(qr);
+
+    expect(inches / (qr.size + 8)).toBeCloseTo(qr.inches / qr.size);
+    expect(printedQrCodeSvg(qr, inches)).toContain(`width="${inches}in"`);
+    expect(printedQrCodeSvg(qr, inches)).toContain(`viewBox="-4 -4 ${qr.size + 8} ${qr.size + 8}"`);
   });
 });

@@ -66,7 +66,9 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
 - The builder is loaded with `@defer`, so `qrcode-generator` stays out of the main bundle. Codes always point at
   `SITE_URL`, even when made on localhost. Printing shows only `.print-tags`, put in the body by the builder with a
   `.print-tag` per copy (`copies`) and styled in `styles.scss`, where they fill each page before starting the next.
-  `constant/print-layout.ts` sizes them (`PRINT_SIZES`); `fill` finds the biggest tags that fit every copy on one page. `SavedMessagesService` keeps made messages in `localStorage` (`saved-messages`)
+  `constant/print-layout.ts` sizes them (`PRINT_SIZES`); `fill` finds the biggest tags that fit every copy on one page,
+  and `sheetLayout` counts how many of a size fill a page (`Fill the paper`). Printed codes get a wider blank border than
+  downloaded ones (`printedQrCodeSvg`). `SavedMessagesService` keeps made messages in `localStorage` (`saved-messages`)
 
 ## Architecture
 

@@ -227,11 +227,15 @@ ol {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 
-  input {
+  input[type='number'] {
     width: 4.5em;
+
+    &:disabled {
+      opacity: 0.6;
+    }
   }
 
-  input,
+  input[type='number'],
   select {
     padding: var(--space-2);
     font: inherit;
