@@ -250,3 +250,31 @@ p {
     height: auto;
   }
 }
+
+// The photo feed: no card, just photos down the page. Phones scroll the page as ever; on wide screens, where the
+// page never scrolls, this does.
+.main.feed {
+  display: block;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+}
+
+.container.feed {
+  --feed-gutter: var(--space-2);
+
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: var(--space-3) var(--feed-gutter);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+}
+
+@media (max-width: 750px), (max-height: 500px) {
+  .main.feed {
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}

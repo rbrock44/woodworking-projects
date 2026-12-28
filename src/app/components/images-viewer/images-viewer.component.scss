@@ -13,8 +13,7 @@
   margin-top: var(--space-4);
 }
 
-.grid-view,
-.single-view {
+.grid-view {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -23,14 +22,8 @@
 
 .image-search,
 .click-to-enlarge,
-.no-results,
-.sticky-header,
-.index {
+.no-results {
   flex: none;
-}
-
-.single-view {
-  overflow-y: auto;
 }
 
 .image-grid {
@@ -48,6 +41,7 @@
 
 .image-item img {
   display: block;
+  cursor: pointer;
   // The photos wrap inside .image-item rather than filling grid columns, so their own width is what the
   // size slider sets. The height follows it, keeping the 3:4 the width and height attributes declare.
   width: var(--photo-size, 150px);
@@ -84,136 +78,6 @@
   padding-bottom: var(--space-2);
 }
 
-.arrow-button {
-  flex-shrink: 0;
-  font-size: var(--text-2xl);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  color: var(--color-text);
-  background-color: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  transition: all var(--transition);
-}
-
-.left-arrow {
-  margin-right: var(--space-2);
-}
-
-.right-arrow {
-  margin-left: var(--space-2);
-}
-
-.arrow-button:hover:not(:disabled) {
-  color: var(--color-bg);
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.progress-info {
-  font-family: var(--font-mono);
-  font-size: var(--text-base);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--color-accent);
-  padding-bottom: var(--space-2);
-}
-
-.image-row {
-  display: flex;
-  flex-direction: row;
-}
-
-img {
-  cursor: pointer;
-}
-
-// Grid so the arrows sit in the picture's row only, not beside the description under it
-.button-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, max-content) auto;
-  grid-template-rows: auto auto;
-  justify-content: center;
-  width: 100%;
-}
-
-.arrow-button {
-  grid-row: 1;
-}
-
-.back-button {
-  display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: 500;
-  color: var(--color-text-muted);
-  background-color: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  transition: all var(--transition);
-  margin: var(--space-1) var(--space-2);
-  cursor: pointer;
-}
-
-.back-button:hover {
-  color: var(--color-bg);
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.sticky-header {
-  position: sticky;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-}
-
-// Favorites a loose photo; same look as the home list's hearts
-.heart-button {
-  margin: var(--space-1) var(--space-2) var(--space-1) auto;
-}
-
-// Zero width with a full minimum: it wraps to the picture's width instead of widening the column
-.image-desc {
-  width: 0;
-  min-width: 100%;
-  text-align: center;
-  color: var(--color-text-muted);
-  margin: 0;
-  overflow-wrap: break-word;
-}
-
-.index {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding-bottom: var(--space-3);
-}
-
-// Spans both rows on the parent's row lines: the picture fills the arrows' row, the description the one below
-.image-plus-desc {
-  grid-row: 1 / span 2;
-  display: grid;
-  grid-template-rows: subgrid;
-  min-width: 0;
-  max-width: 100%;
-  // Sideways drags are swipes between photos; the browser keeps vertical scrolling and pinch zoom.
-  touch-action: pan-y pinch-zoom;
-}
-
-.image-plus-desc img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
 .image-search {
   display: flex;
   justify-content: center;
@@ -229,21 +93,10 @@ img {
   padding-bottom: var(--space-2);
 }
 
-// Phones scroll the page (see styles.scss); Back and the heart stay pinned to the screen's top
+// Phones scroll the page (see styles.scss)
 @media (max-width: 750px), (max-height: 500px) {
-  .single-view,
   .image-grid {
     overflow-y: visible;
-  }
-
-  .sticky-header {
-    background-color: var(--color-surface);
-  }
-}
-
-@media (max-width: 350px) {
-  .arrow-button {
-    font-size: var(--text-lg);
   }
 }
 

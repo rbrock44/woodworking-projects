@@ -1,0 +1,46 @@
+<div class="photo-feed">
+  <div class="feed-bar" role="group" aria-label="Photo controls">
+    <button type="button" class="feed-button back-button" (click)="this.back.emit(this.current())">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linejoin="round">
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      </svg>
+      All photos
+    </button>
+    <span class="progress-info">{{ this.current() + 1 }}/{{ this.photos().length }}</span>
+    <div class="feed-steps">
+      <button type="button" class="feed-button step-button previous" aria-label="Previous photo" title="Previous photo"
+        [disabled]="this.current() === 0" (click)="this.step(-1)">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6" /></svg>
+      </button>
+      <button type="button" class="feed-button step-button next" aria-label="Next photo" title="Next photo"
+        [disabled]="this.current() + 1 >= this.photos().length" (click)="this.step(1)">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+    </div>
+  </div>
+
+  @for (photo of this.photos(); track photo.image; let i = $index) {
+    <figure class="feed-photo">
+      <!-- Every photo is 3:4, so its space is held before it loads and the feed never shifts -->
+      <img ngSrc="{{this.midsize(photo.image.url)}}" width="900" height="1200" [alt]="photo.alt"
+        role="button" tabindex="0" [attr.aria-label]="'View photo ' + (i + 1) + ' full screen: ' + photo.alt"
+        (click)="this.enlarge.emit(i)"
+        (keydown.enter)="this.enlarge.emit(i)"
+        (keydown.space)="$event.preventDefault(); this.enlarge.emit(i)">
+      @if (photo.place; as place) {
+        @let isFavorite = this.favorites.hasPath(place.path);
+        <button type="button" class="tile-heart" [class.favorited]="isFavorite" [attr.aria-pressed]="isFavorite"
+          [attr.aria-label]="(isFavorite ? 'Remove the photo ' : 'Add the photo ') + photo.alt + (isFavorite ? ' from favorites' : ' to favorites')"
+          (click)="this.favorites.togglePath(place.path)">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        </button>
+      }
+      @if (photo.image.desc.trim()) {
+        <figcaption class="image-desc">{{ photo.image.desc }}</figcaption>
+      }
+    </figure>
+  }
+</div>

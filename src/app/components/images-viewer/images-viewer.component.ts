@@ -1,17 +1,19 @@
 import { Location, NgOptimizedImage } from '@angular/common';
 import { SubscriptionLike } from 'rxjs';
-import { Component, Output, EventEmitter, OnInit, OnChanges, OnDestroy, HostListener, ChangeDetectionStrategy, SimpleChanges, computed, effect, inject, input, output, signal } from '@angular/core';
-import { Image, ImageSize, PhotoPlace } from '../../type/project.type';
+import { Component, Output, EventEmitter, OnInit, OnChanges, OnDestroy, ChangeDetectionStrategy, SimpleChanges, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Image, PhotoPlace } from '../../type/project.type';
 import { ImageOverlayComponent } from '../image-overlay/image-overlay.component';
+import { FeedPhoto, FeedStart, PhotoFeedComponent } from '../photo-feed/photo-feed.component';
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoritesService } from '../../services/favorites.service';
 import { ownPhotoUrl, parsePhotoPath, viewPathOf } from '../../constant/project-url';
-import { adjustImageToScreenSize, ALL, createMidsizeImageUrl, createThumbnailImageUrl, CSS_SELECTOR_IMAGES, filterImagesBySearch, IMAGE_SIZE_DEFAULT, imageAltText, neighborImageUrls, scrollPageToTop, SwipeTracker, URL_PARAM_IMAGE, URL_PARAM_INDEX } from '../../constant/constants';
+import { ALL, createThumbnailImageUrl, CSS_SELECTOR_IMAGES, filterImagesBySearch, imageAltText, URL_PARAM_IMAGE, URL_PARAM_INDEX } from '../../constant/constants';
 
 @Component({
     imports: [
     ImageOverlayComponent,
+    PhotoFeedComponent,
     SearchBarComponent,
     NgOptimizedImage
 ],
@@ -29,12 +31,14 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   /** A heading per picture, as the Favorites grid splits projects from single photos; empty for one plain grid. */
   readonly sections = input<ReadonlyMap<Image, string>>(new Map());
   @Output() enlargedChange = new EventEmitter<boolean>();
-  /** The photo the single view shows, null for the grid; the page's previous/next links follow it. */
+  /** The photo the feed is at, null for the grid; the page's previous/next links follow it. */
   readonly shownImageChange = output<Image | null>();
   readonly currentIndex = signal(0);
   readonly isOverlayOpen = signal(false);
-  readonly singleView = signal(false);
-  readonly singleImage = signal<ImageSize>({ ...IMAGE_SIZE_DEFAULT });
+  /** The photos one under the other, near full screen, in place of the grid. */
+  readonly feedOpen = signal(false);
+  /** Where the feed scrolls to; it moves on from there by itself and reports back through `onFeedSettled`. */
+  readonly feedStart = signal<FeedStart>({ index: 0 });
   readonly searchTerm = signal('');
   /**
    * One project's photos are few enough to look through, so the search belongs to the views that gather
@@ -45,11 +49,6 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   readonly filteredImages = computed(() => filterImagesBySearch(this.images(), this.searchTerm()));
   readonly currentImage = computed<Image | undefined>(() => this.filteredImages()[this.currentIndex()]);
   readonly favorites = inject(FavoritesService);
-  /** The shown photo's place, null for one the project list doesn't have. */
-  readonly currentPlace = computed(() => {
-    const image = this.currentImage();
-    return image ? this.photoPlaces().get(image.url) ?? null : null;
-  });
   /** No project name: a year, All, Featured or Favorites view, where photos from many projects sit together. */
   readonly mixed = computed(() => this.projectName().trim() === '');
   /** The grid as runs of photos under the same heading, each photo keeping its index in the whole list. */
@@ -66,43 +65,15 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     });
     return runs;
   });
+  readonly feedPhotos = computed<FeedPhoto[]>(() =>
+    this.filteredImages().map(image => ({ image, alt: this.altText(image), place: this.place(image) })));
   private popStateSubscription?: SubscriptionLike;
   /** The pending scroll back to a grid photo, cleared when the viewer goes. */
   private scrollTimer?: ReturnType<typeof setTimeout>;
-  private readonly swipe = new SwipeTracker();
-  /** Held so the requests aren't dropped; the browser cache serves them when the photo is shown. */
-  private readonly preloaded = new Map<string, HTMLImageElement>();
 
   constructor(private route: ActivatedRoute, private location: Location) {
-    // Arrows and swipes step the shown photo without the parent hearing of it otherwise
-    effect(() => this.shownImageChange.emit(this.singleView() ? this.currentImage() ?? null : null));
-
-    // Prerendering has no window, so those pages keep the default size until the browser takes over
-    if (typeof window !== 'undefined') {
-      this.adjustImageSize(window.innerWidth, window.innerHeight);
-      effect(() => this.preloadNeighbors());
-      // Opening one photo starts at the top, as the grid it replaces may have been scrolled far down
-      effect(() => {
-        if (this.singleView()) {
-          scrollPageToTop();
-        }
-      });
-    }
-  }
-
-  private preloadNeighbors(): void {
-    if (!this.singleView()) {
-      return;
-    }
-
-    neighborImageUrls(this.filteredImages(), this.currentIndex(), this.isOverlayOpen())
-      .filter(url => !this.preloaded.has(url))
-      .forEach(url => {
-        // window.Image, since Image here is the project's photo type
-        const img = new window.Image();
-        img.src = url;
-        this.preloaded.set(url, img);
-      });
+    // Scrolling moves the shown photo without the parent hearing of it otherwise
+    effect(() => this.shownImageChange.emit(this.feedOpen() ? this.currentImage() ?? null : null));
   }
 
   ngOnInit(): void {
@@ -111,8 +82,7 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     if (imageParam !== null && imageParam !== '') {
       const index = this.filteredImages().findIndex(image => image.name === imageParam);
       if (index !== -1) {
-        this.currentIndex.set(index);
-        this.singleView.set(true);
+        this.openFeed({ index });
       }
     }
 
@@ -133,13 +103,15 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     const imageParam = this.urlImageName();
     const index = imageParam ? this.filteredImages().findIndex(image => image.name === imageParam) : -1;
 
-    this.singleView.set(index !== -1);
-    if (this.singleView()) {
-      this.currentIndex.set(index);
+    if (index === -1) {
+      this.feedOpen.set(false);
+    } else if (!this.feedOpen() || index !== this.currentIndex()) {
+      // Closing the overlay lands here too, with the feed already in place
+      this.openFeed({ index });
     }
 
     const state = this.location.getState() as { overlay?: boolean } | null;
-    const isOverlayOpen = this.singleView() && state?.overlay === true;
+    const isOverlayOpen = this.feedOpen() && state?.overlay === true;
     if (isOverlayOpen !== this.isOverlayOpen()) {
       this.isOverlayOpen.set(isOverlayOpen);
       this.emitEnlargedState();
@@ -155,23 +127,14 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
       const imageParam = this.urlImageName();
       const index = imageParam ? this.filteredImages().findIndex(image => image.name === imageParam) : -1;
 
-      this.currentIndex.set(Math.max(index, 0));
-      this.singleView.set(index !== -1);
+      this.openFeed({ index: Math.max(index, 0) });
+      this.feedOpen.set(index !== -1);
       this.isOverlayOpen.set(false);
     }
   }
 
   searchChange(term: string): void {
     this.searchTerm.set(term);
-  }
-
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
-    this.adjustImageSize(event.target.innerWidth, event.target.innerHeight);
-  }
-
-  private adjustImageSize(width: number, height: number) {
-    this.singleImage.set(adjustImageToScreenSize(width, height));
   }
 
   checkForIndex(indexParam: string | null): void {
@@ -189,46 +152,28 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  goToPrevious() {
-    if (this.currentIndex() > 0) {
-      this.currentIndex.update(index => index - 1);
-      this.replaceImageUrlParam(this.currentIndex());
-    } else {
-      // set to end ??
-    }
+  private openFeed(start: FeedStart): void {
+    this.currentIndex.set(start.index);
+    this.feedStart.set(start);
+    this.feedOpen.set(true);
   }
 
-  goToNext() {
-    if (this.currentIndex() < this.filteredImages().length - 1) {
-      this.currentIndex.update(index => index + 1);
-      this.replaceImageUrlParam(this.currentIndex());
-    } else {
-      // reshuffle cards
-    }
-  }
-
-  onSwipeStart(event: TouchEvent): void {
-    this.swipe.begin(event);
-  }
-
-  onSwipeEnd(event: TouchEvent): void {
-    const direction = this.swipe.end(event);
-    if (direction === 'previous') {
-      this.goToPrevious();
-    } else if (direction === 'next') {
-      this.goToNext();
-    }
+  /** The feed came to rest on another photo: the URL and the page's title follow. */
+  onFeedSettled(index: number): void {
+    this.currentIndex.set(index);
+    this.replaceImageUrlParam(index);
   }
 
   onGridImageClick(index: number): void {
-    this.currentIndex.set(index);
-    this.singleView.set(true);
+    this.openFeed({ index, focus: true });
     this.emitEnlargedState();
 
     this.location.go(this.buildImageUrl(this.currentImage()?.name || '', index));
   }
 
-  onSingleImageClick(): void {
+  onFeedImageClick(index: number): void {
+    // The one clicked, which needn't be the one the feed is at
+    this.onFeedSettled(index);
     this.isOverlayOpen.set(true);
     this.emitEnlargedState();
 
@@ -246,8 +191,9 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  backClick(): void {
-    this.singleView.set(false);
+  backClick(index: number): void {
+    this.currentIndex.set(index);
+    this.feedOpen.set(false);
     this.emitEnlargedState();
 
     this.location.go(this.buildImageUrl(null));
@@ -284,24 +230,14 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
     return createThumbnailImageUrl(url);
   }
 
-  getMidsizeImage(url: string): string {
-    return createMidsizeImageUrl(url);
-  }
-
   private emitEnlargedState(): void {
     this.enlargedChange.emit(this.isOverlayOpen());
   }
 
-  private replaceImageUrlParam(index: number | null): void {
-    let url = '';
-    if (index === null) {
-      url = this.buildImageUrl(null);
-    } else {
-      const imageName = this.filteredImages()[index]?.name || '';
-      url = this.buildImageUrl(imageName, index);
-    }
+  private replaceImageUrlParam(index: number): void {
+    const url = this.buildImageUrl(this.filteredImages()[index]?.name || '', index);
 
-    // Keep the history state so stepping images inside the overlay leaves it marked as open.
+    // Keep the history state, which marks an open overlay
     this.location.replaceState(url, '', this.location.getState());
   }
 

@@ -1,5 +1,6 @@
-<main class="main">
-  <section class="container" [style.--photo-size]="this.photoSizeCss()"
+<!-- Photos open in the feed, which takes the whole page rather than the card -->
+<main class="main" [class.feed]="!!this.shownImage()">
+  <section class="container" [class.feed]="!!this.shownImage()" [style.--photo-size]="this.photoSizeCss()"
     [class.full-width]="!!this.selectedProject() || this.showStats() || !!this.messageView() || !this.dataLoaded()"
     [style.--group-count]="this.filteredProjectsByYear().length + (this.showFavorites() ? 1 : 0)">
     <!-- Someone reading their message gets the message, not the site's tools -->
@@ -34,7 +35,7 @@
               </svg>
             </a>
           }
-          @if (this.selectedProject() && !this.showStats()) {
+          @if (this.selectedProject() && !this.showStats() && !this.shownImage()) {
             <!-- How big this viewer sees the photos. The two A's show which way the slider runs; the name
                  behind them is what a screen reader reads out, since a bare step number says nothing. -->
             <label class="photo-size" title="Photo size (just for you)">

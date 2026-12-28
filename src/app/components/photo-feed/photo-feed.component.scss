@@ -1,0 +1,80 @@
+:host {
+  --bar-height: 56px;
+
+  display: block;
+}
+
+// Full width of the page, over the photos that scroll under it. AppComponent's `.container.feed` pads the sides
+// by --feed-gutter, which the bar takes back.
+.feed-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--bar-height);
+  margin: 0 calc(-1 * var(--feed-gutter, 0px)) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.back-button {
+  justify-self: start;
+}
+
+.feed-steps {
+  display: flex;
+  justify-self: end;
+  gap: var(--space-2);
+}
+
+.step-button {
+  padding: var(--space-1);
+}
+
+.progress-info {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+// As wide as the page allows while the whole photo and its caption still fit under the bar. svh, so the
+// photos don't resize as a phone's address bar comes and goes. The minimum is for phones held sideways.
+.feed-photo {
+  position: relative;
+  width: min(100%, max(240px, (100svh - var(--bar-height) - 84px) * 0.75));
+  margin: 0 auto var(--space-5);
+  scroll-margin-top: calc(var(--bar-height) + var(--space-3));
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    cursor: zoom-in;
+  }
+}
+
+.image-desc {
+  padding-top: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+// The grid's heart, on the photo's corner: bigger for a thumb, and always there rather than only on hover
+.tile-heart {
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 10px;
+  opacity: 1;
+}

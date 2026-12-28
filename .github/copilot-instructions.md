@@ -31,8 +31,8 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   [woodworking-projects-images](https://github.com/rbrock44/woodworking-projects-images) repo, which also hosts the
   photos (served from `raw.githubusercontent.com`)
 - Image names are `YYYYMMDD_HHMM`; `projectMonthRange` reads the date from them. Thumbnails are the same URL with a
-  `-150x200.jpg` suffix (`createThumbnailImageUrl`), made by the images repo's `create-thumbnails.ps1`. The single
-  view shows a `-900x1200.webp` copy (`createMidsizeImageUrl`, from `create-midsize-images.ps1`); only the full
+  `-150x200.jpg` suffix (`createThumbnailImageUrl`), made by the images repo's `create-thumbnails.ps1`. The photo
+  feed shows a `-900x1200.webp` copy (`createMidsizeImageUrl`, from `create-midsize-images.ps1`); only the full
   screen overlay loads the original
 - A project's optional `cover` is the name of the photo that stands for it, picked by hand in `project-list.json`;
   `projectCover` falls back to the last photo (usually the finished piece). `project-list.server.spec.ts` fails on a
@@ -83,7 +83,7 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
 The routes in `app.routes.ts` only decide which URLs are valid; view changes move the URL with `Location`, not the router
 - Previous/next links (`.project-nav` under the viewer): `homeSequence` in `constant/project-url.ts` flattens
   `yearEntries` newest year first into one list of projects and loose photos (a photo per step), and `adjacentLinks`
-  finds the neighbours of a project or loose photo. They show on a project page and on a loose photo's single view in
+  finds the neighbours of a project or loose photo. They show on a project page and on a loose photo in the feed of
   its year (`ImagesViewerComponent.shownImageChange` tells `AppComponent` which photo is shown), never in All or
   Favorites, and ignore the home search. A project goes through `jumpToProject`, a photo through `jumpToPhoto` (so
   `photoClick`). `project-nav` renders them; each link has a `.project-nav-kind` badge (folder or picture icon and `Project` / `Photo`, `.photo`
@@ -104,8 +104,8 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   Two kinds: a project, `/<year>/<slug>` (home row heart, or the `.project-favorite` pill beside the name on its own page), and
   a single photo, `/<year>/photo/<name>` (`photoPath`) in no project or `/<year>/<slug>/photo/<name>` (`projectPhotoPath`)
   in one (`favoritePhotoPath` picks; `isPhotoFavoritePath` tells them from projects). A favorited project doesn't favorite its
-  photos one by one. Every photo has a heart: `.tile-heart` on each grid tile and home thumbnail, `.heart-button` in the
-  single view, found through `photoPlaces` (url to `PhotoPlace`: year, project or null, path, the project list's own image),
+  photos one by one. Every photo has a heart: `.tile-heart` on each grid tile, home thumbnail and
+  feed photo, found through `photoPlaces` (url to `PhotoPlace`: year, project or null, path, the project list's own image),
   passed to the viewer as `photoPlaces`. Old project and loose photo paths read as before. `favoriteProjectsAtPaths` and
   `photosAtPaths` split them: the home group shows `.favorites-kind` headings (`Projects`, `Photos`) over project rows and
   over thumbnail rows of photos (a project photo opens in its project at it, `photoClick(year, name, project)`); the
@@ -122,9 +122,15 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
 - Components in `src/app/components/`: `project-list` (home page title, search and year list; inputs in, events
   out), `project-meta` (year, name, the project's favorite pill, built and desc above the viewer), `project-nav` (the
   previous/next links; `AppComponent` keeps `adjacent` and passes it in), `shared-prompt` (the share link's add-or-just-view
-  dialog; `AppComponent` keeps `sharedPaths`), `images-viewer` (grid, single view, `?image=`/`?index=` params),
-  `image-overlay` (full screen), `search-bar`, `command-palette` (Ctrl K jump to a project or loose photo, labelled `PALETTE_LABEL`; a loose photo shows its thumbnail and `photoLabel`, follows its year's projects, and opens through `AppComponent.jumpToPhoto`, which reuses the home page's `photoClick`), `stats` (`/stats`, totals and
+  dialog; `AppComponent` keeps `sharedPaths`), `images-viewer` (grid, `?image=`/`?index=` params, which
+  photo is open), `photo-feed` (an opened photo with the rest of the view's photos above and below it), `image-overlay` (full screen,
+  tap to zoom; no previous/next buttons on purpose, arrow keys and swipes only for `message-card`), `search-bar`, `command-palette` (Ctrl K jump to a project or loose photo, labelled `PALETTE_LABEL`; a loose photo shows its thumbnail and `photoLabel`, follows its year's projects, and opens through `AppComponent.jumpToPhoto`, which reuses the home page's `photoClick`), `stats` (`/stats`, totals and
   rankings from `shopStats` in `constant/stats.ts`)
+- Photo feed: `AppComponent` puts `.feed` on `main` and the card while a photo is shown, which drops the card and leaves
+  the photos on the page's own background; wide screens then scroll `main`, phones the page. `PhotoFeedComponent` scrolls to `start`, follows
+  the photo in view with an `IntersectionObserver` and emits `settled` once the scroll rests (`FEED_SETTLE_MS`), and only then
+  do the URL, title and previous/next links move, as Safari limits URL changes. Photos hold their 3:4 space before loading,
+  which that scrolling relies on
 - Home page title: CSS only, in `project-list-title.scss`. On wide screens `app-project-list` itself scrolls, on phones the
   page does; either way the title and `.search-section` are both sticky and the search bar slides over the title. Where
   scroll timelines exist, `:host::before` times the title's sink and the brass edge's widening; reduced motion lets the

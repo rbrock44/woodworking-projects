@@ -352,7 +352,7 @@ describe('AppComponent', () => {
         fixture.detectChanges();
 
         expect(TestBed.inject(FavoritesService).hasPath('/2023/oak-bench/photo/20230415_1200')).toBe(true);
-        expect(fixture.nativeElement.querySelector('.single-view')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.photo-feed')).toBeNull();
       });
 
       it('should restore a shared project photo and count both kinds in the merge prompt', async () => {
@@ -402,11 +402,11 @@ describe('AppComponent', () => {
         expect(fixture.nativeElement.querySelector('.project-favorite')).toBeNull();
       });
 
-      it('should sit apart from the photo heart in the single view', async () => {
+      it('should sit apart from the photo hearts in the feed', async () => {
         const { fixture } = await openAt('/2023/oak-bench?image=20230415_1200');
-        const photoHeart = fixture.nativeElement.querySelector('.single-view .heart-button') as HTMLButtonElement;
+        const photoHeart = fixture.nativeElement.querySelectorAll('.photo-feed .tile-heart')[1] as HTMLButtonElement;
 
-        expect(photoHeart.getAttribute('aria-label')).toEqual(`Add this photo to favorites`);
+        expect(photoHeart.getAttribute('aria-label')).toContain('Add the photo ');
         photoHeart.click();
         fixture.detectChanges();
 
@@ -424,8 +424,10 @@ describe('AppComponent', () => {
         const { app, fixture, location } = await openAt('/2023/oak-bench/photo/20230415_1200');
 
         expect(app.selectedProject()?.name).toEqual('Oak Bench');
-        expect(fixture.nativeElement.querySelector('.single-view')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.photo-feed')).not.toBeNull();
         expect(location.path()).toEqual('/2023/oak-bench/photo/20230415_1200');
+        // The page itself becomes the feed, with no card around it
+        expect(fixture.nativeElement.querySelector('main').classList).toContain('feed');
         expect(TestBed.inject(Title).getTitle()).toEqual('Oak Bench, photo - Oak Bench (2023) - Woodworking Projects by Ryan Brock');
       });
 
@@ -433,11 +435,31 @@ describe('AppComponent', () => {
         const { app, fixture, location } = await openAt('/2023/oak-bench/photo/nope');
 
         expect(app.selectedProject()?.name).toEqual('Oak Bench');
-        expect(fixture.nativeElement.querySelector('.single-view')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.photo-feed')).toBeNull();
         expect(location.path()).toEqual('/2023/oak-bench');
       });
 
-      it('should go back to the project path from the single view', async () => {
+      it('should put the page back to its usual look when leaving an open photo for home or stats', async () => {
+        const { app, fixture, location } = await openAt('/2023/oak-bench/photo/20230415_1200');
+        const main = fixture.nativeElement.querySelector('main') as HTMLElement;
+        expect(main.classList).toContain('feed');
+
+        (fixture.nativeElement.querySelector('.home-button') as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(main.classList).not.toContain('feed');
+        expect(fixture.nativeElement.querySelector('.container').classList).not.toContain('feed');
+        expect(location.path()).toEqual('/');
+
+        app.photoClick('2023', '20230415_1200', 'Oak Bench');
+        fixture.detectChanges();
+        fixture.detectChanges();
+        expect(main.classList).toContain('feed');
+        (fixture.nativeElement.querySelector('.stats-link') as HTMLElement).click();
+        fixture.detectChanges();
+        expect(main.classList).not.toContain('feed');
+      });
+
+      it('should go back to the project path from the feed', async () => {
         const { fixture, location } = await openAt('/2023/oak-bench/photo/20230415_1200');
 
         (fixture.nativeElement.querySelector('.back-button') as HTMLButtonElement).click();
@@ -661,7 +683,7 @@ describe('AppComponent', () => {
         const { app, fixture, location } = await openAt('/2024/photo/20241101_0900');
 
         expect(app.selectedYear()).toEqual('2024');
-        expect(fixture.nativeElement.querySelector('.single-view')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.photo-feed')).not.toBeNull();
         expect(location.path()).toEqual('/2024/photo/20241101_0900');
       });
 

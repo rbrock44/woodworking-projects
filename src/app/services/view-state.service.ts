@@ -23,7 +23,7 @@ export class ViewStateService {
   readonly messageView = signal<MessageView | null>(null);
   /** Section headings for the Favorites grid's pictures, empty for every other view. */
   readonly selectedSections = signal<ReadonlyMap<Image, string>>(new Map());
-  /** The photo the single view shows, null for the grid. */
+  /** The photo the feed is at, null for the grid. */
   readonly shownImage = signal<Image | null>(null);
 
   // Paths from a share link being viewed; the prompt to add them shows while there are any
@@ -101,6 +101,8 @@ export class ViewStateService {
   /** Home: nothing selected. */
   clear(): void {
     this.sharedPaths.set([]);
+    // The viewer goes without a word, and a photo left here would keep the page in its feed look
+    this.shownImage.set(null);
     this.selectedProject.set(undefined);
     this.selectedYear.set('');
     this.showStats.set(false);
@@ -110,6 +112,8 @@ export class ViewStateService {
 
   selectStats(): void {
     this.sharedPaths.set([]);
+    // The viewer goes without a word, and a photo left here would keep the page in its feed look
+    this.shownImage.set(null);
     this.selectedProject.set(undefined);
     this.selectedYear.set('');
     this.messageView.set(null);

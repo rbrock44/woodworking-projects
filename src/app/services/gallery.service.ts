@@ -34,7 +34,7 @@ export class GalleryService {
   readonly showFavorites = computed(() => this.filteredFavoriteProjects().length > 0
     || this.filteredFavoritePhotos().length > 0 || this.searchTerm().trim() === '');
 
-  /** Every photo's year, project and favorites key by its url, so any grid tile or single view can heart it. */
+  /** Every photo's year, project and favorites key by its url, so any grid tile or feed photo can heart it. */
   readonly placesByUrl = computed(() => photoPlaces(this.data().projectsByYear));
   /** Each loose photo's year by its url, so previous/next can follow a loose photo shown on its own. */
   readonly loosePhotoYears = computed(() => new Map(this.data().projectsByYear

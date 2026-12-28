@@ -4,6 +4,7 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { Location } from '@angular/common';
 import { ImagesViewerComponent } from './images-viewer.component';
 import { Image, PhotoPlace } from '../../type/project.type';
+import { FEED_SETTLE_MS } from '../photo-feed/photo-feed.component';
 import { FavoritesService } from '../../services/favorites.service';
 
 function makeImages(count: number): Image[] {
@@ -12,17 +13,6 @@ function makeImages(count: number): Image[] {
     images.push({ name: `img-${i}`, desc: `Photo ${i}`, url: `https://example.com/${i}.jpg` });
   }
   return images;
-}
-
-function touch(type: string, x: number, fingers: number): Event {
-  const event = new Event(type, { bubbles: true });
-  Object.assign(event, { touches: Array(fingers).fill({}), changedTouches: [{ clientX: x, clientY: 0 }] });
-  return event;
-}
-
-function swipe(element: HTMLElement, fromX: number, toX: number): void {
-  element.dispatchEvent(touch('touchstart', fromX, 1));
-  element.dispatchEvent(touch('touchend', toX, 0));
 }
 
 describe('ImagesViewerComponent', () => {
@@ -95,7 +85,7 @@ describe('ImagesViewerComponent', () => {
     });
   });
 
-  it('should report the photo the single view shows, and null for the grid', () => {
+  it('should report the photo the feed is at once it settles, and null for the grid', async () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     const images = makeImages(2);
     const shown: (string | null)[] = [];
@@ -106,28 +96,12 @@ describe('ImagesViewerComponent', () => {
 
     (element.querySelector('.image-item img') as HTMLElement).click();
     fixture.detectChanges();
-    (element.querySelector('.right-arrow') as HTMLElement).click();
+    (element.querySelector('.step-button.next') as HTMLElement).click();
+    await new Promise(resolve => setTimeout(resolve, FEED_SETTLE_MS + 50));
     fixture.detectChanges();
 
     expect(shown).toEqual([null, 'img-0', 'img-1']);
-  });
-
-  it('should show a fresh picture in the single view when the photo or its size changes', () => {
-    const fixture = TestBed.createComponent(ImagesViewerComponent);
-    fixture.componentRef.setInput('images', makeImages(2));
-    fixture.detectChanges();
-    fixture.componentInstance.onGridImageClick(0);
-    fixture.detectChanges();
-    const singleSrc = () => (fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement).getAttribute('src');
-    const first = singleSrc();
-
-    (fixture.nativeElement.querySelector('.right-arrow') as HTMLElement).click();
-    fixture.detectChanges();
-    expect(singleSrc()).not.toEqual(first);
-
-    fixture.componentInstance.singleImage.set({ width: 123, height: 164 });
-    fixture.detectChanges();
-    expect((fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement).getAttribute('width')).toEqual('123');
+    expect(TestBed.inject(Location).path()).toContain('image=img-1');
   });
 
   describe('favoriting photos', () => {
@@ -159,9 +133,9 @@ describe('ImagesViewerComponent', () => {
       return fixture;
     }
 
-    it('should toggle the shown photo from a heart in the single view', () => {
+    it('should toggle a photo from its heart in the feed', () => {
       const fixture = openFirst();
-      const heart = () => fixture.nativeElement.querySelector('.single-view .heart-button') as HTMLButtonElement;
+      const heart = () => fixture.nativeElement.querySelector('.photo-feed .tile-heart') as HTMLButtonElement;
 
       expect(heart().getAttribute('aria-pressed')).toEqual('false');
       heart().click();
@@ -169,7 +143,7 @@ describe('ImagesViewerComponent', () => {
 
       expect(TestBed.inject(FavoritesService).isPhotoFavorite('2023', 'img-0')).toBe(true);
       expect(heart().classList).toContain('favorited');
-      expect(heart().getAttribute('aria-label')).toEqual('Remove this photo from favorites');
+      expect(heart().getAttribute('aria-label')).toEqual('Remove the photo Photo 0 from favorites');
 
       heart().click();
       fixture.detectChanges();
@@ -189,24 +163,12 @@ describe('ImagesViewerComponent', () => {
       expect(favorites.isPhotoFavorite('2023', 'img-0')).toBe(true);
       expect(favorites.isPhotoFavorite('2023', 'img-1', 'Lidded Box')).toBe(true);
       expect(favorites.isFavorite('2023', { name: 'Lidded Box', images: [] })).toBe(false);
-      expect(fixture.nativeElement.querySelector('.single-view')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.photo-feed')).toBeNull();
       expect(cells[1].querySelector('.tile-heart')?.getAttribute('aria-label'))
         .toEqual(`Remove the photo Photo 1, from Lidded Box from favorites`);
     });
 
-    it('should give a project photo its own heart in the single view', () => {
-      const fixture = openFirst();
-
-      (fixture.nativeElement.querySelector('.right-arrow') as HTMLElement).click();
-      fixture.detectChanges();
-      (fixture.nativeElement.querySelector('.single-view .heart-button') as HTMLButtonElement).click();
-      fixture.detectChanges();
-
-      expect(TestBed.inject(FavoritesService).hasPath('/2023/lidded-box/photo/img-1')).toBe(true);
-      expect(TestBed.inject(FavoritesService).isPhotoFavorite('2023', 'img-0')).toBe(false);
-    });
-
-    it('should show no heart for a photo the gallery does not list', () => {
+      it('should show no heart for a photo the gallery does not list', () => {
       const fixture = TestBed.createComponent(ImagesViewerComponent);
       fixture.componentRef.setInput('images', makeImages(1));
       fixture.detectChanges();
@@ -281,7 +243,7 @@ describe('ImagesViewerComponent', () => {
     });
   });
 
-  it('should open the single view on the clicked thumbnail', () => {
+  it('should open the feed at the clicked thumbnail', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(3));
     fixture.detectChanges();
@@ -290,11 +252,13 @@ describe('ImagesViewerComponent', () => {
     thumbs[1].click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.singleView()).toBe(true);
+    expect(fixture.componentInstance.feedOpen()).toBe(true);
     expect(fixture.componentInstance.currentIndex()).toEqual(1);
 
-    const singleImg = fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement;
-    expect(singleImg.alt).toEqual('Photo 1');
+    // Every photo is in the feed, not only the one clicked
+    const feed = Array.from(fixture.nativeElement.querySelectorAll('.feed-photo img')) as HTMLImageElement[];
+    expect(feed.map(img => img.alt)).toEqual(['Photo 0', 'Photo 1', 'Photo 2']);
+    expect(fixture.nativeElement.querySelector('.progress-info').textContent.trim()).toEqual('2/3');
   });
 
   it('should name undescribed photos by project and date in their alt text', () => {
@@ -308,7 +272,7 @@ describe('ImagesViewerComponent', () => {
     expect(thumb.getAttribute('aria-label')).toEqual('Enlarge photo 1: Baby Rattles, photo from October 13, 2024');
   });
 
-  it('should open the single view when Enter is pressed on a thumbnail', () => {
+  it('should open the feed when Enter is pressed on a thumbnail', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(3));
     fixture.detectChanges();
@@ -317,28 +281,28 @@ describe('ImagesViewerComponent', () => {
     thumbs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.singleView()).toBe(true);
+    expect(fixture.componentInstance.feedOpen()).toBe(true);
     expect(fixture.componentInstance.currentIndex()).toEqual(2);
   });
 
-  it('should show the mid-size copy in the single view and the original full screen', () => {
+  it('should show the mid-size copy in the feed and the original full screen', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(3));
     fixture.detectChanges();
     fixture.componentInstance.onGridImageClick(1);
     fixture.detectChanges();
 
-    const singleImg = fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement;
-    expect(singleImg.getAttribute('src')).toEqual('https://example.com/1-900x1200.webp');
+    const feedImg = fixture.nativeElement.querySelectorAll('.feed-photo img')[1] as HTMLImageElement;
+    expect(feedImg.getAttribute('src')).toEqual('https://example.com/1-900x1200.webp');
 
-    singleImg.click();
+    feedImg.click();
     fixture.detectChanges();
 
     const overlayImg = fixture.nativeElement.querySelector('app-image-overlay img') as HTMLImageElement;
     expect(overlayImg.getAttribute('src')).toEqual('https://example.com/1.jpg');
   });
 
-  it('should return to the grid from a Back button', () => {
+  it('should return to the grid from the All photos button', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(3));
     fixture.detectChanges();
@@ -351,37 +315,10 @@ describe('ImagesViewerComponent', () => {
     back.click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.singleView()).toBe(false);
+    expect(fixture.componentInstance.feedOpen()).toBe(false);
   });
 
-  it('should navigate between images with the arrow buttons', () => {
-    const fixture = TestBed.createComponent(ImagesViewerComponent);
-    fixture.componentRef.setInput('images', makeImages(3));
-    fixture.detectChanges();
-    fixture.componentInstance.onGridImageClick(0);
-    fixture.detectChanges();
-
-    const left = fixture.nativeElement.querySelector('.left-arrow') as HTMLButtonElement;
-    const right = fixture.nativeElement.querySelector('.right-arrow') as HTMLButtonElement;
-
-    expect(left.disabled).toBe(true);
-
-    right.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.currentIndex()).toEqual(1);
-    expect(left.disabled).toBe(false);
-
-    right.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.currentIndex()).toEqual(2);
-    expect(right.disabled).toBe(true);
-
-    left.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.currentIndex()).toEqual(1);
-  });
-
-  it('should open the lightbox overlay when the single-view image is activated', () => {
+  it('should open the lightbox overlay when a feed photo is activated', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(2));
     fixture.detectChanges();
@@ -390,8 +327,8 @@ describe('ImagesViewerComponent', () => {
 
     expect(fixture.nativeElement.querySelector('app-image-overlay')).toBeNull();
 
-    const singleImg = fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement;
-    singleImg.click();
+    const feedImg = fixture.nativeElement.querySelector('.feed-photo img') as HTMLImageElement;
+    feedImg.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.isOverlayOpen()).toBe(true);
@@ -405,9 +342,9 @@ describe('ImagesViewerComponent', () => {
     fixture.componentInstance.onGridImageClick(0);
     fixture.detectChanges();
 
-    const singleImg = fixture.nativeElement.querySelector('.image-plus-desc img') as HTMLImageElement;
-    singleImg.focus();
-    singleImg.click();
+    const feedImg = fixture.nativeElement.querySelector('.feed-photo img') as HTMLImageElement;
+    feedImg.focus();
+    feedImg.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.isOverlayOpen()).toBe(true);
@@ -417,7 +354,7 @@ describe('ImagesViewerComponent', () => {
 
     expect(fixture.componentInstance.isOverlayOpen()).toBe(false);
     expect(fixture.nativeElement.querySelector('app-image-overlay')).toBeNull();
-    expect(document.activeElement).toBe(singleImg);
+    expect(document.activeElement).toBe(feedImg);
   });
 
   it('should emit enlarged state changes as the overlay opens and closes', () => {
@@ -429,7 +366,7 @@ describe('ImagesViewerComponent', () => {
 
     fixture.detectChanges();
     fixture.componentInstance.onGridImageClick(0);
-    fixture.componentInstance.onSingleImageClick();
+    fixture.componentInstance.onFeedImageClick(0);
     fixture.componentInstance.closeOverlay();
 
     expect(states).toEqual([false, false, true, false]);
@@ -443,16 +380,16 @@ describe('ImagesViewerComponent', () => {
     fixture.detectChanges();
 
     viewer.onGridImageClick(1);
-    viewer.onSingleImageClick();
+    viewer.onFeedImageClick(1);
     expect(viewer.isOverlayOpen()).toBe(true);
 
     location.back();
     expect(viewer.isOverlayOpen()).toBe(false);
-    expect(viewer.singleView()).toBe(true);
+    expect(viewer.feedOpen()).toBe(true);
     expect(viewer.currentIndex()).toBe(1);
 
     location.back();
-    expect(viewer.singleView()).toBe(false);
+    expect(viewer.feedOpen()).toBe(false);
   });
 
   it('should step history back when the overlay is closed from its close button', () => {
@@ -463,56 +400,10 @@ describe('ImagesViewerComponent', () => {
     fixture.detectChanges();
 
     viewer.onGridImageClick(0);
-    viewer.onSingleImageClick();
+    viewer.onFeedImageClick(0);
     viewer.closeOverlay();
 
     expect(location.getState()).not.toEqual({ overlay: true });
     expect(location.path()).toContain('image=img-0');
-  });
-
-  it('should step through photos when the single view is swiped', () => {
-    const fixture = TestBed.createComponent(ImagesViewerComponent);
-    fixture.componentRef.setInput('images', makeImages(3));
-    fixture.detectChanges();
-    fixture.componentInstance.onGridImageClick(1);
-    fixture.detectChanges();
-
-    const area = fixture.nativeElement.querySelector('.image-plus-desc') as HTMLElement;
-    swipe(area, 300, 100);
-    expect(fixture.componentInstance.currentIndex()).toEqual(2);
-
-    swipe(area, 100, 300);
-    swipe(area, 100, 300);
-    expect(fixture.componentInstance.currentIndex()).toEqual(0);
-  });
-
-  it('should preload the photos either side once a photo is opened', () => {
-    const fixture = TestBed.createComponent(ImagesViewerComponent);
-    fixture.componentRef.setInput('images', makeImages(4));
-    fixture.detectChanges();
-    const preloaded = () => [...fixture.componentInstance['preloaded'].keys()];
-
-    expect(preloaded()).toEqual([]);
-
-    fixture.componentInstance.onGridImageClick(1);
-    fixture.detectChanges();
-    expect(preloaded()).toEqual(['https://example.com/2-900x1200.webp', 'https://example.com/0-900x1200.webp']);
-
-    fixture.componentInstance.goToNext();
-    fixture.detectChanges();
-    expect(preloaded()).toContain('https://example.com/3-900x1200.webp');
-  });
-
-  it('should preload the full size neighbors while the overlay is open', () => {
-    const fixture = TestBed.createComponent(ImagesViewerComponent);
-    fixture.componentRef.setInput('images', makeImages(3));
-    fixture.detectChanges();
-    fixture.componentInstance.onGridImageClick(1);
-    fixture.componentInstance.onSingleImageClick();
-    fixture.detectChanges();
-
-    const preloaded = [...fixture.componentInstance['preloaded'].keys()];
-    expect(preloaded).toContain('https://example.com/2.jpg');
-    expect(preloaded).toContain('https://example.com/0.jpg');
   });
 });

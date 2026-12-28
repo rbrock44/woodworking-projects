@@ -1,4 +1,4 @@
-import { ImageSize, Image, PhotoPlace, Projects, ProjectsByYear, Project } from "../type/project.type";
+import { Image, PhotoPlace, Projects, ProjectsByYear, Project } from "../type/project.type";
 
 export const PROJECT_LIST: string = 'project-list.json';
 export const ALL: string = 'All';
@@ -11,45 +11,6 @@ export const URL_PARAM_INDEX: string = 'index';
 export const URL_PARAM_SHARED: string = 'shared';
 
 export const CSS_SELECTOR_IMAGES: string = '.image-item img'
-
-export const IMAGE_SIZE_DEFAULT: ImageSize = { height: 400, width: 300 };
-const IMAGE_SIZE_SUPER_TINY: ImageSize = { height: 150, width: 112.5 };
-const IMAGE_SIZE_TINY: ImageSize = { height: 200, width: 150 };
-const IMAGE_SIZE_SMALL: ImageSize = { height: 267, width: 200 };
-const IMAGE_SIZE_LARGE: ImageSize = { height: 533, width: 400 };
-
-export function adjustImageToScreenSize(width: number, height: number): ImageSize {
-    let widthImage = { height: 0, width: 0 };
-    let heightImage = { height: 0, width: 0 };
-
-    if (width < 315) {
-        widthImage = { ...IMAGE_SIZE_TINY };
-    } else if (width < 500) {
-        widthImage = { ...IMAGE_SIZE_SMALL };
-    } else if (width > 900) {
-        widthImage = { ...IMAGE_SIZE_LARGE };
-    } else {
-        widthImage = { ...IMAGE_SIZE_DEFAULT };
-    }
-
-    if (height < 500) {
-        heightImage = { ...IMAGE_SIZE_SUPER_TINY };
-    } else if (height < 600) {
-        heightImage = { ...IMAGE_SIZE_TINY };
-    } else if (height < 700) {
-        heightImage = { ...IMAGE_SIZE_SMALL };
-    } else if (height > 800) {
-        heightImage = { ...IMAGE_SIZE_LARGE };
-    } else {
-        heightImage = { ...IMAGE_SIZE_DEFAULT };
-    }
-
-    if (widthImage.height > heightImage.height) {
-        return heightImage;
-    } else {
-        return widthImage;
-    }
-}
 
 export function createThumbnailImageUrl(url: string): string {
     if (url.endsWith('.jpg')) {
@@ -361,16 +322,6 @@ export class SwipeTracker {
 
         return start && touch ? swipeDirection(touch.clientX - start.x, touch.clientY - start.y) : null;
     }
-}
-
-/**
- * The photos either side of the one shown, so the next arrow or swipe is instant: midsize copies in the single
- * view, originals in the full screen overlay since that is what it loads.
- */
-export function neighborImageUrls(images: Image[], index: number, fullSize: boolean): string[] {
-    return [images[index + 1], images[index - 1]]
-        .filter((image): image is Image => image !== undefined)
-        .map(image => fullSize ? image.url : createMidsizeImageUrl(image.url));
 }
 
 /**
