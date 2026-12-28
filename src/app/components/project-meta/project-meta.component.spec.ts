@@ -29,6 +29,22 @@ describe('ProjectMetaComponent', () => {
     expect(toggles).toEqual([1]);
   });
 
+  it('should offer the captions switch only when told its state, and pass on a press', () => {
+    const fixture = render('Oak Bench');
+    const element = fixture.nativeElement as HTMLElement;
+    const captions = () => element.querySelector('[role="switch"]') as HTMLButtonElement | null;
+    const presses: number[] = [];
+    fixture.componentInstance.descriptionsToggle.subscribe(() => presses.push(1));
+    expect(captions()).toBeNull();
+
+    fixture.componentRef.setInput('descriptions', false);
+    fixture.detectChanges();
+    expect(captions()!.getAttribute('aria-checked')).toEqual('false');
+    expect(captions()!.textContent!.trim()).toEqual('Captions');
+    captions()!.click();
+    expect(presses).toEqual([1]);
+  });
+
   it('should make the year the heading for a view with no name', () => {
     const fixture = render('');
     const element = fixture.nativeElement as HTMLElement;

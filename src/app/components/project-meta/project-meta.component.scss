@@ -7,8 +7,27 @@
 
   flex: none;
   // Only space-2 at the foot: the viewer below adds its own space-4 margin, and the two used to stack
-  padding: var(--space-2) var(--space-2) var(--space-2);
+  // The foot is the whole gap to the viewer below, which adds none of its own
+  padding: var(--space-2) var(--space-2) var(--space-5);
   text-align: left;
+}
+
+// The pill sits midway between the header and the photos: this below it, the same above
+.with-pill {
+  padding-bottom: var(--space-3);
+}
+
+// The captions switch at the right-hand end: beside the name where there's room for both
+.with-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  align-items: start;
+}
+
+.with-switch .project-favorite {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 // A fixed gutter for the year stamp and one column for everything else. A grid, not a wrapping flex row:
@@ -103,7 +122,7 @@
   align-items: center;
   gap: var(--space-1);
   width: fit-content;
-  margin: var(--space-2) auto 0;
+  margin: var(--space-3) auto 0;
   padding: 2px var(--space-3) 2px var(--space-2);
   font: inherit;
   font-size: var(--text-xs);
@@ -135,5 +154,74 @@
       fill: var(--color-heart);
       stroke: var(--color-heart);
     }
+  }
+}
+
+.descriptions-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.descriptions-switch:hover {
+  color: var(--color-text);
+}
+
+.switch-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 999px;
+  transition: background var(--transition), border-color var(--transition);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    background: var(--color-text-muted);
+    border-radius: 50%;
+    transition: transform var(--transition), background var(--transition);
+  }
+}
+
+[aria-checked='true'] .switch-track {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+
+  &::after {
+    background: var(--color-ink);
+    transform: translateX(14px);
+  }
+}
+
+// Phones have no room for it beside a project's name, so the name keeps the full width and the switch ends the
+// pill's row
+@media (max-width: 750px) {
+  .with-pill.with-switch .meta-head {
+    grid-column: 1 / -1;
+  }
+
+  .with-pill.with-switch .project-favorite {
+    grid-column: 1;
+    margin-left: 0;
+  }
+
+  .with-pill .descriptions-switch {
+    grid-row: 2;
+    align-self: center;
+    // Taller to tap than it looks; the negative margins keep that from growing the row
+    padding: var(--space-3) 0;
+    margin: 0 0 calc(-1 * var(--space-3));
   }
 }

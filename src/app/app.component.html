@@ -100,6 +100,8 @@
           [monthRange]="this.selectedMonthRange()"
           [months]="this.selectedMonths()"
           [isFavorite]="this.isProjectFavorite()"
+          [descriptions]="this.descriptionsSwitch()"
+          (descriptionsToggle)="this.gridDescriptions.toggle()"
           (favoriteToggle)="this.toggleProjectFavorite()">
         </app-project-meta>
         <app-images-viewer

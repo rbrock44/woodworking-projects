@@ -18,6 +18,7 @@ import {describePage, homePage, PROJECT_LIST, SeoService} from "./services/seo.s
 import {FavoritesService} from "./services/favorites.service";
 import {GalleryService} from "./services/gallery.service";
 import {ViewStateService} from "./services/view-state.service";
+import {GridDescriptionsService} from "./services/grid-descriptions.service";
 import {PHOTO_SIZE_MAX, PHOTO_SIZE_MIN, PhotoSizeService} from "./services/photo-size.service";
 import { ALL, FAVORITES, URL_PARAM_SHARED, URL_PARAM_YEAR, looseImages, scrollPageToTop } from './constant/constants';
 import { existingFavoritePaths, isPlainLeftClick, isStatsPath, isYearSegment, messageViewOf, parsePhotoPath, parseProjectPath, parseSharedFavorites, PhotoTarget, photoUrl, projectPath, projectSlug, STATS_SEGMENT, viewPathOf } from './constant/project-url';
@@ -53,6 +54,7 @@ export class AppComponent implements OnInit {
   readonly photoSizeCss = computed(() => `${this.photoSizes.size()}px`);
   readonly photoSizeMin = PHOTO_SIZE_MIN;
   readonly photoSizeMax = PHOTO_SIZE_MAX;
+  readonly gridDescriptions = inject(GridDescriptionsService);
   readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
@@ -94,6 +96,12 @@ export class AppComponent implements OnInit {
   readonly selectedMonths = this.view.selectedMonths;
   readonly adjacent = this.view.adjacent;
   private readonly selectedPath = this.view.selectedPath;
+  /** The captions switch's state; null, for no switch, where the site has none, no photo has one, or a photo is open. */
+  readonly descriptionsSwitch = computed(() => {
+    const described = this.selectedProject()?.images.some(image =>
+      (this.placesByUrl().get(image.url)?.image ?? image).desc.trim() !== '');
+    return this.gridDescriptions.offered && described && !this.shownImage() ? this.gridDescriptions.shown() : null;
+  });
 
   readonly shareCopied = signal(false);
   private shareCopiedTimer?: ReturnType<typeof setTimeout>;

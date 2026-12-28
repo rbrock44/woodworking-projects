@@ -126,6 +126,9 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   photo is open), `photo-feed` (an opened photo with the rest of the view's photos above and below it), `image-overlay` (full screen,
   tap to zoom; no previous/next buttons on purpose, arrow keys and swipes only for `message-card`), `search-bar`, `command-palette` (Ctrl K jump to a project or loose photo, labelled `PALETTE_LABEL`; a loose photo shows its thumbnail and `photoLabel`, follows its year's projects, and opens through `AppComponent.jumpToPhoto`, which reuses the home page's `photoClick`), `stats` (`/stats`, totals and
   rankings from `shopStats` in `constant/stats.ts`)
+- Feature flags: `SITE` in `src/app/site.config.ts` (same name as craft-showcase's). `gridDescriptions` shows each photo's
+  description under its grid tile (`.image-caption`) and gives viewers the `Captions` switch in `project-meta`, whose
+  choice `GridDescriptionsService` keeps in `localStorage` (`grid-descriptions`)
 - Photo feed: `AppComponent` puts `.feed` on `main` and the card while a photo is shown, which drops the card and leaves
   the photos on the page's own background; wide screens then scroll `main`, phones the page. `PhotoFeedComponent` scrolls to `start`, follows
   the photo in view with an `IntersectionObserver` and emits `settled` once the scroll rests (`FEED_SETTLE_MS`), and only then

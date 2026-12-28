@@ -7,6 +7,7 @@ import { FeedPhoto, FeedStart, PhotoFeedComponent } from '../photo-feed/photo-fe
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoritesService } from '../../services/favorites.service';
+import { GridDescriptionsService } from '../../services/grid-descriptions.service';
 import { ownPhotoUrl, parsePhotoPath, viewPathOf } from '../../constant/project-url';
 import { ALL, createThumbnailImageUrl, CSS_SELECTOR_IMAGES, filterImagesBySearch, imageAltText, URL_PARAM_IMAGE, URL_PARAM_INDEX } from '../../constant/constants';
 
@@ -49,6 +50,7 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   readonly filteredImages = computed(() => filterImagesBySearch(this.images(), this.searchTerm()));
   readonly currentImage = computed<Image | undefined>(() => this.filteredImages()[this.currentIndex()]);
   readonly favorites = inject(FavoritesService);
+  private readonly gridDescriptions = inject(GridDescriptionsService);
   /** No project name: a year, All, Featured or Favorites view, where photos from many projects sit together. */
   readonly mixed = computed(() => this.projectName().trim() === '');
   /** The grid as runs of photos under the same heading, each photo keeping its index in the whole list. */
@@ -211,6 +213,14 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   /** The project a photo comes from, only where photos of many projects mix; '' for a loose one or one project. */
   source(image: Image): string {
     return this.mixed() ? this.place(image)?.project ?? '' : '';
+  }
+
+  /**
+   * The photo's own description for its grid tile, without the '(2026 - Project)' a mixed view's copy starts with;
+   * '' for none, or with descriptions turned off.
+   */
+  caption(image: Image): string {
+    return this.gridDescriptions.shown() ? (this.place(image)?.image ?? image).desc.trim() : '';
   }
 
   altText(image: Image): string {

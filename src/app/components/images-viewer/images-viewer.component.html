@@ -39,6 +39,10 @@
                 <!-- Where it's from, as photos of many projects sit together here; the alt text says it too -->
                 <p class="image-source" aria-hidden="true">{{ source }}</p>
               }
+              @if (this.caption(image); as caption) {
+                <!-- Cut short on the tile; the tooltip, the alt text and the opened photo have all of it -->
+                <p class="image-caption" aria-hidden="true" [title]="caption">{{ caption }}</p>
+              }
               @if (this.place(image); as place) {
                 @let isFavorite = this.favorites.hasPath(place.path);
                 <!-- Every photo, in a project or not; anywhere but the heart opens the photo -->

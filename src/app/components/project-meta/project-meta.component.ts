@@ -25,6 +25,9 @@ export class ProjectMetaComponent {
   /** The open project's own favorite state; false for a view with no name. */
   readonly isFavorite = input(false);
   readonly favoriteToggle = output<void>();
+  /** Whether the grid's photos show their descriptions; null leaves the switch out, with nothing to switch. */
+  readonly descriptions = input<boolean | null>(null);
+  readonly descriptionsToggle = output<void>();
   /** The year is stamped only when it really is one: All and Favorites are groups, not years. */
   readonly stampYear = computed(() => (/^\d{4}$/.test(this.year()) ? this.year() : null));
 
@@ -32,7 +35,7 @@ export class ProjectMetaComponent {
    * All gathers the whole gallery under a project's name, so it reaches here looking like a project.
    * There is no one project behind it to favorite, so it gets no pill.
    */
-  readonly canFavorite = computed(() => this.project().name !== ALL);
+  readonly canFavorite = computed(() => !!this.project().name && this.project().name !== ALL);
 
   /**
    * A box per month, but only up to four: a project shot across most of a year would stack a tower of boxes

@@ -5,6 +5,7 @@ import { Location } from '@angular/common';
 import { ImagesViewerComponent } from './images-viewer.component';
 import { Image, PhotoPlace } from '../../type/project.type';
 import { FEED_SETTLE_MS } from '../photo-feed/photo-feed.component';
+import { SITE } from '../../site.config';
 import { FavoritesService } from '../../services/favorites.service';
 
 function makeImages(count: number): Image[] {
@@ -178,6 +179,10 @@ describe('ImagesViewerComponent', () => {
   });
 
   describe('where a photo is from', () => {
+    // Set by each spec that needs it, so they pass whichever way the site has it
+    const gridDescriptions = SITE.gridDescriptions;
+    afterEach(() => SITE.gridDescriptions = gridDescriptions);
+
     function render(projectName: string, sections?: Map<Image, string>) {
       const fixture = TestBed.createComponent(ImagesViewerComponent);
       // As a mixed view shows them: the description carries the source, the place keeps the project list's own photo
@@ -205,6 +210,22 @@ describe('ImagesViewerComponent', () => {
 
       expect(cells.map(cell => cell.querySelector('.image-source')?.textContent?.trim() ?? null)).toEqual(['Oak Bench', null]);
       expect(cells[0].querySelector('img')?.getAttribute('alt')).toEqual('Glue up, from Oak Bench');
+    });
+
+    it("should show each photo's own description under its tile, and nothing for one without", () => {
+      SITE.gridDescriptions = true;
+      const cells = Array.from((render('').nativeElement as HTMLElement).querySelectorAll('.image-cell'));
+
+      expect(cells.map(cell => cell.querySelector('.image-caption')?.textContent ?? null)).toEqual(['Glue up', null]);
+      expect(cells[0].querySelector('.image-caption')?.getAttribute('title')).toEqual('Glue up');
+    });
+
+    it('should leave descriptions off the tiles when the setting is off, keeping them in the alt text', () => {
+      SITE.gridDescriptions = false;
+      const element = render('').nativeElement as HTMLElement;
+
+      expect(element.querySelector('.image-caption')).toBeNull();
+      expect(element.querySelector('.image-item img')?.getAttribute('alt')).toEqual('Glue up, from Oak Bench');
     });
 
     it('should not repeat the project on its own page', () => {

@@ -1,3 +1,4 @@
+import { SITE } from './site.config';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TransferState } from '@angular/core';
@@ -374,6 +375,51 @@ describe('AppComponent', () => {
         expect(favorites.isPhotoFavorite('2023', '20230601_1200', 'Walnut Box')).toBe(true);
         expect(favorites.isPhotoFavorite('2024', 'loose')).toBe(true);
         expect(app.favoriteCount()).toEqual(4);
+      });
+    });
+
+    describe('the captions switch', () => {
+      const offered = SITE.gridDescriptions;
+      const captions = (fixture: ComponentFixture<AppComponent>) =>
+        fixture.nativeElement.querySelector('[role="switch"]') as HTMLButtonElement | null;
+      beforeEach(() => {
+        SITE.gridDescriptions = true;
+        TestBed.inject(TransferState).set(PROJECTS_STATE_KEY, [
+          PROJECTS[0],
+          { year: '2024', projects: [{ name: 'Baby Rattles', images: [{ ...image('20241013_1750'), desc: 'Glue up' }] }] },
+        ]);
+      });
+      afterEach(() => {
+        SITE.gridDescriptions = offered;
+        localStorage.removeItem('grid-descriptions');
+      });
+
+      it('should take the descriptions off the tiles and put them back', async () => {
+        const { fixture } = await openAt('/2024/baby-rattles');
+        const shown = () => fixture.nativeElement.querySelectorAll('.image-caption').length;
+        expect(shown()).toEqual(1);
+
+        captions(fixture)!.click();
+        fixture.detectChanges();
+        expect(shown()).toEqual(0);
+        expect(captions(fixture)!.getAttribute('aria-checked')).toEqual('false');
+
+        captions(fixture)!.click();
+        fixture.detectChanges();
+        expect(shown()).toEqual(1);
+      });
+
+      it('should not show where no photo has a description', async () => {
+        expect(captions((await openAt('/2023/oak-bench')).fixture)).toBeNull();
+      });
+
+      it('should not show on an opened photo, which always has its description', async () => {
+        expect(captions((await openAt('/2024/baby-rattles/photo/20241013_1750')).fixture)).toBeNull();
+      });
+
+      it('should not show when the site has descriptions off', async () => {
+        SITE.gridDescriptions = false;
+        expect(captions((await openAt('/2024/baby-rattles')).fixture)).toBeNull();
       });
     });
 
