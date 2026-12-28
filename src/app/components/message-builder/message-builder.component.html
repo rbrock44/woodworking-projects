@@ -126,15 +126,38 @@
       @if (this.saved().length > 0) {
         <section aria-labelledby="builder-saved">
           <h2 id="builder-saved">Made in this browser</h2>
+          <label class="saved-pick">
+            <input type="checkbox" [checked]="this.picked().length === this.saved().length"
+              [indeterminate]="this.picked().length > 0 && this.picked().length < this.saved().length" (change)="this.pickAll($event)">
+            <span>Select all to download together</span>
+          </label>
           <ul class="saved">
             @for (message of this.saved(); track message.code) {
               <li>
-                <span class="saved-name">{{ message.to }} <span class="album-count">{{ message.saved }}</span></span>
+                <label class="saved-pick saved-name">
+                  <input type="checkbox" [checked]="this.isPicked(message)" (change)="this.togglePicked(message)">
+                  <span>{{ message.to }} <span class="album-count">{{ message.saved }}</span></span>
+                </label>
                 <button type="button" class="action" [attr.aria-label]="'Use again: ' + message.to" (click)="this.reuse(message)">Use again</button>
                 <button type="button" class="action" [attr.aria-label]="'Remove: ' + message.to" (click)="this.forget(message)">Remove</button>
               </li>
             }
           </ul>
+          @if (this.picked().length > 0) {
+            <div class="bulk">
+              <label class="field">
+                <span>Folder or image name</span>
+                <input type="text" autocomplete="off" [placeholder]="this.defaultBulkName" [value]="this.bulkName()"
+                  (input)="this.setBulkName($event)">
+              </label>
+              <p class="hint">{{ this.picked().length }} selected. The folder downloads as a zip, with a PNG for each message named after who it's for.</p>
+              <div class="actions">
+                <button type="button" class="action" (click)="this.downloadFolder()">Download folder</button>
+                <button type="button" class="action" (click)="this.downloadSheet()">Download one image</button>
+              </div>
+            </div>
+          }
+          <p class="hint warning" role="status">{{ this.bulkProblem() }}</p>
         </section>
       }
     </div>

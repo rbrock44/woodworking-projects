@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MessageBuilderComponent } from './message-builder.component';
 import { decodeMessage, photosAtRefs } from '../../constant/message-link';
 import { photoPlaces } from '../../constant/project-url';
+import { SavedMessagesService } from '../../services/saved-messages.service';
 
 const image = (name: string, desc = '') => ({ name, desc, url: `https://example.com/${name}.jpg` });
 const PLACES = photoPlaces([
@@ -233,5 +234,91 @@ describe('MessageBuilderComponent', () => {
     fixture.detectChanges();
     click('Remove: The Smith Family');
     expect(fixture.componentInstance.saved()).toEqual([]);
+  });
+
+  describe('downloading several', () => {
+    let downloads: { name: string; blob: Blob }[];
+    let written: string[];
+
+    beforeEach(async () => {
+      downloads = [];
+      written = [];
+      // jsdom draws nothing
+      const context = {
+        fillRect() {}, scale() {}, fill() {}, save() {}, restore() {}, translate() {},
+        fillText: (text: string) => written.push(text),
+        measureText: (text: string) => ({ width: text.length }),
+      };
+      vi.stubGlobal('Path2D', class {});
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(done => done(new Blob(['png'])));
+      let blob: Blob;
+      URL.createObjectURL = made => { blob = made as Blob; return 'blob:made'; };
+      URL.revokeObjectURL = () => undefined;
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+        downloads.push({ name: this.download, blob });
+      });
+
+      const saved = TestBed.inject(SavedMessagesService);
+      saved.add('A1', 'Mom');
+      saved.add('A2', 'Mom');
+      saved.add('A3', 'Dad');
+      fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      delete (URL as Partial<typeof URL>).createObjectURL;
+      delete (URL as Partial<typeof URL>).revokeObjectURL;
+    });
+
+    const checkboxes = () => [...element.querySelectorAll<HTMLInputElement>('.saved-pick input')];
+    function check(index: number): void {
+      checkboxes()[index].click();
+      fixture.detectChanges();
+    }
+
+    it('should zip a PNG for each one selected, named after who it is for', async () => {
+      expect(button('Download folder')).toBeUndefined();
+      check(0);
+      type('Folder or image name', 'Christmas: 2026');
+      click('Download folder');
+
+      await vi.waitFor(() => expect(downloads.length).toBe(1));
+      expect(downloads[0].name).toBe('Christmas 2026.zip');
+      const zip = await downloads[0].blob.text();
+      for (const name of ['Dad.png', 'Mom.png', 'Mom (2).png']) {
+        expect(zip).toContain(name);
+      }
+    });
+
+    it('should put only the ones selected in one image, each with its name', async () => {
+      check(0);
+      check(1);
+      expect(checkboxes()[0].indeterminate).toBe(true);
+      click('Download one image');
+
+      await vi.waitFor(() => expect(downloads.length).toBe(1));
+      expect(downloads[0].name).toBe('Messages.png');
+      expect(written).toEqual(['Mom', 'Mom']);
+    });
+
+    it('should name a single download after who it is for', async () => {
+      await fill();
+      click('Download PNG');
+      await vi.waitFor(() => expect(downloads.map(({ name }) => name)).toEqual(['The Smith Family.png']));
+    });
+
+    it('should name the ones left out for being too long', async () => {
+      TestBed.inject(SavedMessagesService).add('A'.repeat(1800), 'Grandma');
+      fixture.detectChanges();
+      check(0);
+      click('Download one image');
+
+      await vi.waitFor(() => expect(downloads.length).toBe(1));
+      fixture.detectChanges();
+      expect(written).not.toContain('Grandma');
+      expect(element.textContent).toContain('too long for a code: Grandma.');
+    });
   });
 });

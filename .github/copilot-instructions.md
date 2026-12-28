@@ -68,7 +68,9 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   `.print-tag` per copy (`copies`) and styled in `styles.scss`, where they fill each page before starting the next.
   `constant/print-layout.ts` sizes them (`PRINT_SIZES`); `fill` finds the biggest tags that fit every copy on one page,
   and `sheetLayout` counts how many of a size fill a page (`Fill the paper`). Printed codes get a wider blank border than
-  downloaded ones (`printedQrCodeSvg`). `SavedMessagesService` keeps made messages in `localStorage` (`saved-messages`)
+  downloaded ones (`printedQrCodeSvg`). `SavedMessagesService` keeps made messages in `localStorage` (`saved-messages`);
+  ticked ones download together, as a zip of PNGs (`constant/zip.ts`, stored uncompressed, no dependency) or one sheet
+  (`constant/qr-image.ts`). Downloads are named after who the message is for (`constant/file-name.ts`)
 
 ## Architecture
 

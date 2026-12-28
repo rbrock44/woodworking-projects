@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, computed, eff
 import { EMPTY_MESSAGE, MessageContent, decodeMessage, encodeMessage, messageUrl, photoRef, photosAtRefs } from '../../constant/message-link';
 import { createThumbnailImageUrl, filterPhotoPlacesBySearch, imageAltText } from '../../constant/constants';
 import { PRINT_SIZES, PrintSize, sheetLayout, tagLayout } from '../../constant/print-layout';
-import { projectSlug } from '../../constant/project-url';
+import { safeFileName, uniqueNames } from '../../constant/file-name';
 import { messageQrCode, paddedInches, printedQrCodeSvg, qrCodeSvg } from '../../constant/qr-code';
+import { NamedQrCode, qrCodePng, qrCodeSheetPng } from '../../constant/qr-image';
+import { zipFiles } from '../../constant/zip';
 import { SITE_URL } from '../../services/seo.service';
 import { SavedMessage, SavedMessagesService } from '../../services/saved-messages.service';
 import { PhotoPlace } from '../../type/project.type';
@@ -14,6 +16,9 @@ type TextField = Exclude<keyof MessageContent, 'photos'>;
 
 /** Plenty for one message, and few enough that a slip of the finger can't print a ream. */
 const MAX_COPIES = 100;
+
+/** What a folder or image of several codes is called when it isn't given a name. */
+const DEFAULT_BULK_NAME = 'Messages';
 
 /** A project's photos, or a year's photos in no project, to pick from. */
 interface Album {
@@ -98,6 +103,14 @@ export class MessageBuilderComponent {
   });
   readonly printedInches = computed(() => Math.round((this.layout()?.code ?? 0) * 100) / 100);
   readonly tooManyToFill = computed(() => this.printSize() === 'fill' && this.layout()?.width === null);
+
+  private readonly pickedCodes = signal<ReadonlySet<string>>(new Set());
+  /** The messages made before that are ticked to download together. */
+  readonly picked = computed(() => this.saved().filter(message => this.pickedCodes().has(message.code)));
+  readonly bulkName = signal('');
+  readonly defaultBulkName = DEFAULT_BULK_NAME;
+  /** What went wrong with the last download of several. */
+  readonly bulkProblem = signal('');
 
   private tags?: HTMLElement;
 
@@ -248,27 +261,74 @@ export class MessageBuilderComponent {
     const qr = this.qr();
     if (qr) {
       this.remember();
-      this.download(new Blob([qrCodeSvg(qr)], { type: 'image/svg+xml' }), 'svg');
+      this.download(new Blob([qrCodeSvg(qr)], { type: 'image/svg+xml' }), this.fileName(), 'svg');
     }
   }
 
-  downloadPng(): void {
+  async downloadPng(): Promise<void> {
     const qr = this.qr();
-    const canvas = this.document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    if (!qr || !context) {
+    if (qr) {
+      const name = this.fileName();
+      this.remember();
+      this.download(await qrCodePng(this.document, qr), name, 'png');
+    }
+  }
+
+  isPicked(message: SavedMessage): boolean {
+    return this.pickedCodes().has(message.code);
+  }
+
+  togglePicked(message: SavedMessage): void {
+    this.pickedCodes.update(codes => {
+      const next = new Set(codes);
+      if (!next.delete(message.code)) {
+        next.add(message.code);
+      }
+      return next;
+    });
+  }
+
+  pickAll(event: Event): void {
+    const all = (event.target as HTMLInputElement).checked;
+    this.pickedCodes.set(new Set(all ? this.saved().map(message => message.code) : []));
+  }
+
+  setBulkName(event: Event): void {
+    this.bulkName.set((event.target as HTMLInputElement).value);
+  }
+
+  /** The ticked codes as a zipped folder, a PNG for each named after who it's for. */
+  downloadFolder(): Promise<void> {
+    return this.downloadPicked('zip', async codes => {
+      const names = uniqueNames(codes.map(({ name }) => safeFileName(name, 'qr-code')));
+      return zipFiles(await Promise.all(codes.map(async ({ qr }, index) => ({
+        name: `${names[index]}.png`,
+        data: new Uint8Array(await (await qrCodePng(this.document, qr)).arrayBuffer()),
+      }))));
+    });
+  }
+
+  /** The ticked codes in one PNG, each under who it's for. */
+  downloadSheet(): Promise<void> {
+    return this.downloadPicked('png', codes =>
+      qrCodeSheetPng(this.document, codes, getComputedStyle(this.document.body).fontFamily || 'sans-serif'));
+  }
+
+  private async downloadPicked(extension: string, make: (codes: NamedQrCode[]) => Promise<Blob>): Promise<void> {
+    const name = safeFileName(this.bulkName(), DEFAULT_BULK_NAME);
+    const all = this.picked().map(({ code, to }) => ({ name: to, qr: messageQrCode(SITE_URL, code) }));
+    const codes = all.filter((code): code is NamedQrCode => code.qr !== null);
+    const left = all.filter(({ qr }) => qr === null).map(code => code.name);
+    this.bulkProblem.set(left.length > 0 ? `Left out, too long for a code: ${left.join(', ')}.` : '');
+    if (codes.length === 0) {
       return;
     }
 
-    this.remember();
-    const scale = 12;
-    canvas.width = canvas.height = qr.size * scale;
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.scale(scale, scale);
-    context.fillStyle = '#000';
-    context.fill(new Path2D(qr.path));
-    canvas.toBlob(blob => blob && this.download(blob, 'png'));
+    try {
+      this.download(await make(codes), name, extension);
+    } catch {
+      this.bulkProblem.set('The download could not be made. Try fewer messages.');
+    }
   }
 
   /** Starts a new message from one made before. */
@@ -291,11 +351,16 @@ export class MessageBuilderComponent {
     }
   }
 
-  private download(blob: Blob, extension: string): void {
+  /** Downloads are named after who the message is for. */
+  private fileName(): string {
+    return safeFileName(this.text().to, 'qr-code');
+  }
+
+  private download(blob: Blob, name: string, extension: string): void {
     const url = URL.createObjectURL(blob);
     const link = this.document.createElement('a');
     link.href = url;
-    link.download = `message-${projectSlug(this.text().to) || 'qr-code'}.${extension}`;
+    link.download = `${name}.${extension}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
