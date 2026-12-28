@@ -98,6 +98,17 @@
   .image-grid {
     overflow-y: visible;
   }
+
+  // Columns that fill the width, three on most phones, so many photos can be looked over at once. The size slider
+  // still decides how many: four at its smallest, two at its largest.
+  .image-item {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--photo-size, 150px) * 0.6), 1fr));
+  }
+
+  .image-item img {
+    width: 100%;
+  }
 }
 
 // Where a photo comes from in a view mixing projects
