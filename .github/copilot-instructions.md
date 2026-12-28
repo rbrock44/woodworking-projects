@@ -137,6 +137,9 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
   do the URL, title and previous/next links move, as Safari limits URL changes. `project-meta`'s
   `Large view` button opens it from the grid. Photos hold their 3:4 space before loading,
   which that scrolling relies on
+- Top bar: with a project's grid open the way back is `.back-button` ("All projects", just "All" on phones); an open
+  photo, stats and messages have the house instead, since the feed's own All button means the grid. Home reopens where
+  its list was left (`homeScroll` in `AppComponent`)
 - Home page title: CSS only, in `project-list-title.scss`. On wide screens `app-project-list` itself scrolls, on phones the
   page does; either way the title and `.search-section` are both sticky and the search bar slides over the title. Where
   scroll timelines exist, `:host::before` times the title's sink and the brass edge's widening; reduced motion lets the

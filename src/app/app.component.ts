@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, PLATFORM_ID, TransferState, computed, effect, inject, signal, untracked} from '@angular/core';
+import {afterNextRender, Component, ElementRef, Injector, OnInit, ChangeDetectionStrategy, PLATFORM_ID, TransferState, computed, effect, inject, signal, untracked} from '@angular/core';
 import {RouterOutlet, Router, NavigationEnd} from '@angular/router';
 import {PhotoPlace, Project, Projects} from "./type/project.type";
 import {getProjects, prepareProjects, PROJECTS_STATE_KEY} from "./services/project.service";
@@ -46,6 +46,7 @@ export class AppComponent implements OnInit {
   title = 'woodworking-projects';
   readonly palette = inject(CommandPaletteService);
   readonly paletteLabel = PALETTE_LABEL;
+  readonly backLabel = 'All projects';
   private readonly favorites = inject(FavoritesService);
   private readonly photoSizes = inject(PhotoSizeService);
   readonly photoStep = this.photoSizes.step;
@@ -106,13 +107,28 @@ export class AppComponent implements OnInit {
   readonly shareCopied = signal(false);
   private shareCopiedTimer?: ReturnType<typeof setTimeout>;
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private atHome = true;
+  /** How far down the home list was when it was left: the list scrolls on wide screens, the page on phones. */
+  private homeScroll = { list: 0, page: 0 };
+
   constructor(private location: Location) {
-    // A new view starts at the top, as it does in the card's own scroller on wide screens
+    // A new view starts at the top, as it does in the card's own scroller on wide screens; home comes back to
+    // where it was left. This runs before the template is updated, so on leaving home its list is still there.
     effect(() => {
-      this.selectedProject();
-      this.showStats();
-      this.messageView();
+      const project = this.selectedProject();
+      const stats = this.showStats();
+      const message = this.messageView();
+      const home = !project && !stats && !message;
+      if (this.isBrowser && this.atHome && !home) {
+        this.homeScroll = { list: this.homeList()?.scrollTop ?? 0, page: window.scrollY };
+      }
       scrollPageToTop();
+      if (home && !this.atHome) {
+        afterNextRender(() => this.restoreHomeScroll(), { injector: this.injector });
+      }
+      this.atHome = home;
     });
 
     // Stepping through photos moves between photo pages, each with its own title, preview and canonical
@@ -124,6 +140,21 @@ export class AppComponent implements OnInit {
         }
       });
     });
+  }
+
+  private homeList(): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>('app-project-list');
+  }
+
+  private restoreHomeScroll(): void {
+    const { list, page } = this.homeScroll;
+    const homeList = this.homeList();
+    if (homeList && list > 0) {
+      homeList.scrollTop = list;
+    }
+    if (homeList && page > 0) {
+      window.scrollTo({ top: page, behavior: 'instant' });
+    }
   }
 
   photoSizeChange(event: Event): void {

@@ -6,7 +6,17 @@
     <!-- Someone reading their message gets the message, not the site's tools -->
     @if (this.messageView() !== 'read') {
       <div class="top-bar">
-        @if (this.selectedProject() || this.showStats() || this.messageView()) {
+        @if (this.selectedProject() && !this.shownImage()) {
+          <!-- Says where it goes. An open photo keeps the house: its own All button goes back to the grid -->
+          <button type="button" (click)="this.homeClick()" class="home-button back-button" [attr.aria-label]="this.backLabel" [title]="this.backLabel">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12H4" />
+              <path d="m10 6-6 6 6 6" />
+            </svg>
+            <span aria-hidden="true">All<span class="back-noun"> projects</span></span>
+          </button>
+        } @else if (this.selectedProject() || this.showStats() || this.messageView()) {
           <button type="button" (click)="this.homeClick()" class="home-button" aria-label="Home" title="Home">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

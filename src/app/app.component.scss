@@ -201,6 +201,24 @@
   border-color: var(--color-accent);
 }
 
+.back-button {
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+// Phones: just "All", so the bar stays on one row
+@media (max-width: 560px) {
+  .back-button {
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  }
+
+  .back-noun {
+    display: none;
+  }
+}
+
 // Touch screens get the floating jump button instead.
 @media (max-width: 600px), (hover: none) and (pointer: coarse) {
   .jump-button {

@@ -619,8 +619,50 @@ describe('AppComponent', () => {
       expect(location.isCurrentPathEqualTo('/')).toBe(true);
     });
 
-    it('should go home from a Home button', async () => {
-      const { app, fixture } = await openAt('/2023/oak-bench');
+    it("should go back to the list from a project's back button, which says where it goes", async () => {
+      const { app, fixture, location } = await openAt('/2023/oak-bench');
+
+      const back = fixture.nativeElement.querySelector('.back-button') as HTMLButtonElement;
+      const label = 'All projects';
+      expect([back.textContent?.trim(), back.getAttribute('aria-label'), back.title]).toEqual([label, label, label]);
+      expect(fixture.nativeElement.querySelector('button[aria-label="Home"]')).toBeNull();
+
+      back.click();
+
+      expect(app.selectedProject()).toBeUndefined();
+      expect(location.path()).toEqual('/');
+    });
+
+    it('should come back to where the home list was left, and open projects at the top', async () => {
+      const { app, fixture } = await openAt('/');
+      const list = () => fixture.nativeElement.querySelector('app-project-list') as HTMLElement;
+      const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(700);
+      const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      try {
+        list().scrollTop = 340;
+
+        app.projectClick(app.data().projectsByYear.find(group => group.year === '2023')!.projects[0], '2023');
+        fixture.detectChanges();
+        expect(scrollTo.mock.calls).toEqual([[{ top: 0, behavior: 'instant' }]]);
+
+        // Stepping to another project keeps the place in the list
+        scrollY.mockReturnValue(0);
+        app.jumpToProject(app.data().projectsByYear.find(group => group.year === '2024')!.projects[0], '2024');
+        fixture.detectChanges();
+        app.homeClick();
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(list().scrollTop).toEqual(340);
+        expect(scrollTo).toHaveBeenLastCalledWith({ top: 700, behavior: 'instant' });
+      } finally {
+        scrollY.mockRestore();
+        scrollTo.mockRestore();
+      }
+    });
+
+    it('should go home from a Home button while a photo is open', async () => {
+      const { app, fixture } = await openAt('/2023/oak-bench/photo/20230415_1200');
 
       const home = fixture.nativeElement.querySelector('button[aria-label="Home"]') as HTMLElement;
       expect(home.tagName).toEqual('BUTTON');
