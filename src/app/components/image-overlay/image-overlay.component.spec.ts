@@ -90,6 +90,48 @@ describe('ImageOverlayComponent', () => {
     expect(closed).toBe(true);
   });
 
+  it('should not close when clicking inside the dialog', () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+
+    let closed = false;
+    fixture.componentInstance.close.subscribe(() => (closed = true));
+
+    const dialog = fixture.nativeElement.querySelector('.image-overlay') as HTMLElement;
+    dialog.click();
+
+    expect(closed).toBe(false);
+  });
+
+  it('should trap Tab forward from the last focusable element back to the first', () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+
+    const closeBtn = fixture.nativeElement.querySelector('.close-btn') as HTMLButtonElement;
+    const photo = fixture.nativeElement.querySelector('.image-overlay img') as HTMLElement;
+
+    // closeBtn is last in DOM order among the focusable elements.
+    closeBtn.focus();
+    const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+
+    expect(document.activeElement).toBe(photo);
+  });
+
+  it('should trap Shift+Tab backward from the first focusable element to the last', () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+
+    const closeBtn = fixture.nativeElement.querySelector('.close-btn') as HTMLButtonElement;
+    const photo = fixture.nativeElement.querySelector('.image-overlay img') as HTMLElement;
+
+    photo.focus();
+    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+
+    expect(document.activeElement).toBe(closeBtn);
+  });
+
   it('should emit previous/next on ArrowLeft/ArrowRight', () => {
     const fixture = TestBed.createComponent(ImageOverlayComponent);
     fixture.detectChanges();
@@ -105,80 +147,6 @@ describe('ImageOverlayComponent', () => {
 
     expect(previousCount).toEqual(1);
     expect(nextCount).toEqual(2);
-  });
-
-  it('should emit previous/next when the click zones are activated', () => {
-    const fixture = TestBed.createComponent(ImageOverlayComponent);
-    fixture.detectChanges();
-
-    let previousCount = 0;
-    let nextCount = 0;
-    fixture.componentInstance.previous.subscribe(() => previousCount++);
-    fixture.componentInstance.next.subscribe(() => nextCount++);
-
-    const left = fixture.nativeElement.querySelector('.image-zone.left') as HTMLElement;
-    const right = fixture.nativeElement.querySelector('.image-zone.right') as HTMLElement;
-
-    left.click();
-    right.click();
-
-    expect(previousCount).toEqual(1);
-    expect(nextCount).toEqual(1);
-  });
-
-  it('should not close when clicking inside the dialog', () => {
-    const fixture = TestBed.createComponent(ImageOverlayComponent);
-    fixture.detectChanges();
-
-    let closed = false;
-    fixture.componentInstance.close.subscribe(() => (closed = true));
-
-    const dialog = fixture.nativeElement.querySelector('.image-overlay') as HTMLElement;
-    dialog.click();
-
-    expect(closed).toBe(false);
-  });
-
-  it('should close when clicking the backdrop', () => {
-    const fixture = TestBed.createComponent(ImageOverlayComponent);
-    fixture.detectChanges();
-
-    let closed = false;
-    fixture.componentInstance.close.subscribe(() => (closed = true));
-
-    const backdrop = fixture.nativeElement.querySelector('.overlay') as HTMLElement;
-    backdrop.click();
-
-    expect(closed).toBe(true);
-  });
-
-  it('should trap Tab forward from the last focusable element back to the first', () => {
-    const fixture = TestBed.createComponent(ImageOverlayComponent);
-    fixture.detectChanges();
-
-    const closeBtn = fixture.nativeElement.querySelector('.close-btn') as HTMLButtonElement;
-    const leftZone = fixture.nativeElement.querySelector('.image-zone.left') as HTMLElement;
-
-    // closeBtn is last in DOM order among the focusable elements.
-    closeBtn.focus();
-    const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
-    document.dispatchEvent(event);
-
-    expect(document.activeElement).toBe(leftZone);
-  });
-
-  it('should trap Shift+Tab backward from the first focusable element to the last', () => {
-    const fixture = TestBed.createComponent(ImageOverlayComponent);
-    fixture.detectChanges();
-
-    const closeBtn = fixture.nativeElement.querySelector('.close-btn') as HTMLButtonElement;
-    const leftZone = fixture.nativeElement.querySelector('.image-zone.left') as HTMLElement;
-
-    leftZone.focus();
-    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
-    document.dispatchEvent(event);
-
-    expect(document.activeElement).toBe(closeBtn);
   });
 
   it('should emit previous and next when swiped', () => {
@@ -197,5 +165,56 @@ describe('ImageOverlayComponent', () => {
     dialog.dispatchEvent(touch('touchend', 300, 0));
 
     expect(events).toEqual(['next', 'previous']);
+  });
+
+  it('should not step while zoomed in', () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+    let steps = 0;
+    fixture.componentInstance.next.subscribe(() => steps++);
+
+    fixture.componentInstance.toggleZoom();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+
+    expect(steps).toEqual(0);
+  });
+
+  it('should have nothing to press but the photo and close', () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+
+    const pressable = Array.from(fixture.nativeElement.querySelectorAll('button, [role="button"]')) as HTMLElement[];
+    expect(pressable.map(element => element.tagName)).toEqual(['IMG', 'BUTTON']);
+  });
+
+  it('should zoom in on the spot clicked, and back out on the next click', async () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+    const photo = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    const scroller = fixture.nativeElement.querySelector('.zoom-scroller') as HTMLElement;
+    // jsdom has no layout: 100x200 fitted, 250x500 zoomed, on a 100x200 screen
+    photo.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 200 }) as DOMRect;
+    Object.defineProperties(photo, { offsetWidth: { value: 250 }, offsetHeight: { value: 500 } });
+    Object.defineProperties(scroller, { clientWidth: { value: 100 }, clientHeight: { value: 200 } });
+
+    photo.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 50, clientY: 150 }));
+    await fixture.whenStable();
+    expect(photo.classList).toContain('zoomed');
+    expect(photo.getAttribute('aria-pressed')).toEqual('true');
+    expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([75, 275]);
+
+    photo.click();
+    await fixture.whenStable();
+    expect(photo.classList).not.toContain('zoomed');
+  });
+
+  it('should zoom from the keyboard', async () => {
+    const fixture = TestBed.createComponent(ImageOverlayComponent);
+    fixture.detectChanges();
+    const photo = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+
+    photo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+    expect(fixture.componentInstance.zoomed()).toBe(true);
   });
 });

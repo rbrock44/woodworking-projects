@@ -1,29 +1,17 @@
-<div class="overlay" (click)="this.closeOverlay()">
-
-  <div
-    #dialog
-    class="image-overlay"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Project image viewer"
-    (click)="$event.stopPropagation()"
-    (touchstart)="this.onSwipeStart($event)"
-    (touchend)="this.onSwipeEnd($event)"
-  >
-
-    <div class="image-zone left" role="button" tabindex="0" aria-label="Previous image"
-      (click)="$event.stopPropagation(); this.previous.emit()"
-      (keydown.enter)="$event.stopPropagation(); this.previous.emit()"
-      (keydown.space)="$event.preventDefault(); $event.stopPropagation(); this.previous.emit()"
-      title="Previous"></div>
-    <div class="image-zone right" role="button" tabindex="0" aria-label="Next image"
-      (click)="$event.stopPropagation(); this.next.emit()"
-      (keydown.enter)="$event.stopPropagation(); this.next.emit()"
-      (keydown.space)="$event.preventDefault(); $event.stopPropagation(); this.next.emit()"
-      title="Next"></div>
-
-    <!-- Asked for by a click, so it loads now and first; previous and next are preloaded by the viewer -->
-    <img [src]="this.imageSrc" [alt]="this.imageAlt" loading="eager" fetchpriority="high" decoding="async">
-    <button #closeBtn class="close-btn" aria-label="Close image viewer" (click)="this.closeOverlay()">X</button>
+<!-- No buttons to step between photos: beside a zoomed photo they were only ever hit by mistake -->
+<div #dialog class="image-overlay" role="dialog" aria-modal="true" aria-label="Project image viewer"
+  (touchstart)="this.onSwipeStart($event)" (touchend)="this.onSwipeEnd($event)">
+  <div #scroller class="zoom-scroller">
+    <!-- Asked for by a click, so it loads now and first -->
+    <img #photo [src]="this.imageSrc" [alt]="this.imageAlt" [class.zoomed]="this.zoomed()" loading="eager"
+      fetchpriority="high" decoding="async" role="button" tabindex="0" [attr.aria-pressed]="this.zoomed()"
+      [attr.aria-label]="'Zoom in: ' + this.imageAlt"
+      (click)="this.toggleZoom($event)"
+      (keydown.enter)="this.toggleZoom()"
+      (keydown.space)="$event.preventDefault(); this.toggleZoom()">
   </div>
+  <button #closeBtn type="button" class="close-btn" aria-label="Close image viewer" (click)="this.closeOverlay()">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  </button>
 </div>

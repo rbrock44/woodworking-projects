@@ -1,11 +1,7 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ElementRef, ViewChild, AfterViewInit, OnDestroy, HostListener } from '@angular/core';
-import {CommonModule} from '@angular/common';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ElementRef, ViewChild, AfterViewInit, OnDestroy, HostListener, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { SwipeTracker } from '../../constant/constants';
 
 @Component({
-    imports: [
-        CommonModule,
-    ],
     selector: 'app-image-overlay',
     templateUrl: './image-overlay.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -15,14 +11,20 @@ export class ImageOverlayComponent implements AfterViewInit, OnDestroy {
   @Input() imageSrc: string = '';
   @Input() imageAlt: string = '';
   @Output() close = new EventEmitter<void>();
+  /** Arrow keys and swipes, for a message's photos; the project feed doesn't listen, as it has its own scrolling. */
   @Output() previous = new EventEmitter<void>();
   @Output() next = new EventEmitter<void>();
 
   @ViewChild('closeBtn') closeBtn?: ElementRef<HTMLButtonElement>;
   @ViewChild('dialog') dialog?: ElementRef<HTMLElement>;
+  @ViewChild('scroller') scroller?: ElementRef<HTMLElement>;
+  @ViewChild('photo') photo?: ElementRef<HTMLImageElement>;
+
+  readonly zoomed = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly swipe = new SwipeTracker();
 
   private previouslyFocusedElement: HTMLElement | null = null;
-  private readonly swipe = new SwipeTracker();
 
   ngAfterViewInit(): void {
     this.previouslyFocusedElement = document.activeElement as HTMLElement;
@@ -30,7 +32,8 @@ export class ImageOverlayComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.previouslyFocusedElement?.focus();
+    // The feed is still where it was; focusing alone would scroll it to a photo focused earlier
+    this.previouslyFocusedElement?.focus({ preventScroll: true });
   }
 
   @HostListener('document:keydown.escape')
@@ -40,12 +43,12 @@ export class ImageOverlayComponent implements AfterViewInit, OnDestroy {
 
   @HostListener('document:keydown.arrowleft')
   onArrowLeft(): void {
-    this.previous.emit();
+    this.step(this.previous);
   }
 
   @HostListener('document:keydown.arrowright')
   onArrowRight(): void {
-    this.next.emit();
+    this.step(this.next);
   }
 
   @HostListener('document:keydown.tab', ['$event'])
@@ -92,17 +95,40 @@ export class ImageOverlayComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  onSwipeEnd(event: TouchEvent): void {
+    const direction = this.swipe.end(event);
+    // Dragging a zoomed photo, by a tap or a pinch, looks around it
+    if (direction && (window.visualViewport?.scale ?? 1) <= 1) {
+      this.step(direction === 'previous' ? this.previous : this.next);
+    }
+  }
+
   onSwipeStart(event: TouchEvent): void {
     this.swipe.begin(event);
   }
 
-  onSwipeEnd(event: TouchEvent): void {
-    const direction = this.swipe.end(event);
-    if (direction === 'previous') {
-      this.previous.emit();
-    } else if (direction === 'next') {
-      this.next.emit();
+  /** While zoomed in, arrow keys and drags belong to looking around the photo. */
+  private step(output: EventEmitter<void>): void {
+    if (!this.zoomed()) {
+      output.emit();
     }
+  }
+
+  /** Zooms in on the spot clicked or tapped (the middle, from the keyboard), or back out to the whole photo. */
+  toggleZoom(event?: MouseEvent): void {
+    const photo = this.photo?.nativeElement;
+    const box = photo?.getBoundingClientRect();
+    const x = event && box?.width ? (event.clientX - box.left) / box.width : 0.5;
+    const y = event && box?.height ? (event.clientY - box.top) / box.height : 0.5;
+    this.zoomed.update(zoomed => !zoomed);
+
+    afterNextRender(() => {
+      const scroller = this.scroller?.nativeElement;
+      if (this.zoomed() && scroller && photo) {
+        scroller.scrollLeft = photo.offsetWidth * x - scroller.clientWidth / 2;
+        scroller.scrollTop = photo.offsetHeight * y - scroller.clientHeight / 2;
+      }
+    }, { injector: this.injector });
   }
 
   closeOverlay() {

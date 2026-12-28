@@ -1,76 +1,60 @@
-.overlay {
+.image-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-overlay);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  inset: 0;
   z-index: 1000;
+  background: var(--color-bg);
 }
 
-.image-overlay {
-  position: relative;
+// Scrolls only while zoomed, which is how a zoomed photo is looked around
+.zoom-scroller {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  background: var(--color-paper);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-  max-width: 95vw;
-  max-height: 95vh;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+img {
+  // Every image in the gallery is normalized to a 3:4 aspect ratio, so the width alone fits it to the screen
+  --fit: min(100vw, 75dvh);
+
+  display: block;
+  flex: none;
+  width: var(--fit);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  // Centres it while it fits; unlike align-items it leaves every edge reachable once it's bigger than the screen
+  margin: auto;
+  cursor: zoom-in;
+  // Sideways drags are swipes while the whole photo shows
   touch-action: pan-y pinch-zoom;
 }
 
-.image-overlay img {
-  display: block;
-  max-width: 95vw;
-  max-height: 95vh;
-  width: auto;
-  height: auto;
-  // Every image in the gallery is normalized to a 3:4 aspect ratio, so this
-  // reserves the right box before the image loads and avoids layout shift.
-  aspect-ratio: 3 / 4;
+img.zoomed {
+  width: calc(var(--fit) * 2.5);
+  cursor: zoom-out;
+  touch-action: auto;
 }
 
 .close-btn {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  background: rgba(36, 30, 24, 0.75);
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  right: calc(var(--space-3) + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   color: var(--color-paper);
-  border: none;
-  font-family: var(--font-body);
-  font-size: var(--text-lg);
+  background: rgba(36, 30, 24, 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
   cursor: pointer;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
   transition: background var(--transition);
-  z-index: 2;
 }
 
 .close-btn:hover {
-  background: rgba(196, 138, 63, 0.9);
   color: var(--color-ink);
-}
-
-.image-zone {
-  position: absolute;
-  top: 0;
-  width: 30%;
-  height: 100%;
-  z-index: 1;
-}
-
-.image-zone.left {
-  left: 0;
-  cursor: url('data:image/svg+xml;utf8,<svg fill="%23c48a3f" xmlns="http://www.w3.org/2000/svg" height="24" width="24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>') 12 12, pointer;
-}
-
-.image-zone.right {
-  right: 0;
-  cursor: url('data:image/svg+xml;utf8,<svg fill="%23c48a3f" xmlns="http://www.w3.org/2000/svg" height="24" width="24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>') 12 12, pointer;
+  background: var(--color-accent);
 }
