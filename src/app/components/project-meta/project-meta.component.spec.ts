@@ -29,6 +29,19 @@ describe('ProjectMetaComponent', () => {
     expect(toggles).toEqual([1]);
   });
 
+  it('should offer Large view only when told there are photos to show, and pass on a press', () => {
+    const fixture = render('Oak Bench');
+    const element = fixture.nativeElement as HTMLElement;
+    const presses: number[] = [];
+    fixture.componentInstance.largeView.subscribe(() => presses.push(1));
+    expect(element.querySelector('.large-view')).toBeNull();
+
+    fixture.componentRef.setInput('canViewLarge', true);
+    fixture.detectChanges();
+    (element.querySelector('.large-view') as HTMLButtonElement).click();
+    expect(presses).toEqual([1]);
+  });
+
   it('should offer the captions switch only when told its state, and pass on a press', () => {
     const fixture = render('Oak Bench');
     const element = fixture.nativeElement as HTMLElement;

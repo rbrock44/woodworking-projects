@@ -323,6 +323,45 @@ describe('ImagesViewerComponent', () => {
     expect(overlayImg.getAttribute('src')).toEqual('https://example.com/1.jpg');
   });
 
+  it('should go back into the feed by Large view, at the photo last looked at', () => {
+    const fixture = TestBed.createComponent(ImagesViewerComponent);
+    fixture.componentRef.setInput('images', makeImages(3));
+    fixture.detectChanges();
+    const press = (selector: string) => {
+      (fixture.nativeElement.querySelector(selector) as HTMLElement).click();
+      fixture.detectChanges();
+    };
+    const count = () => fixture.nativeElement.querySelector('.progress-info').textContent.trim();
+
+    fixture.componentInstance.largeViewClick();
+    fixture.detectChanges();
+    expect(count()).toEqual('1/3');
+    expect(TestBed.inject(Location).path()).toContain('image=img-0');
+
+    press('.back-button');
+    fixture.componentInstance.onGridImageClick(2);
+    fixture.detectChanges();
+    press('.back-button');
+    fixture.componentInstance.largeViewClick();
+    fixture.detectChanges();
+    expect(count()).toEqual('3/3');
+  });
+
+  it('should open the Large view at the first match after a search', () => {
+    const fixture = TestBed.createComponent(ImagesViewerComponent);
+    fixture.componentRef.setInput('images', makeImages(3));
+    fixture.detectChanges();
+    fixture.componentInstance.onGridImageClick(2);
+    fixture.componentInstance.backClick(2);
+
+    fixture.componentInstance.searchChange('Photo 1');
+    fixture.detectChanges();
+    fixture.componentInstance.largeViewClick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.progress-info').textContent.trim()).toEqual('1/1');
+  });
+
   it('should return to the grid from the All photos button', () => {
     const fixture = TestBed.createComponent(ImagesViewerComponent);
     fixture.componentRef.setInput('images', makeImages(3));

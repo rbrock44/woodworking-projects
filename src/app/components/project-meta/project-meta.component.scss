@@ -17,17 +17,30 @@
   padding-bottom: var(--space-3);
 }
 
-// The captions switch at the right-hand end: beside the name where there's room for both
-.with-switch {
+// Name and captions switch on one row, Large view and the favorite pill on the next
+.project-meta {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--space-4);
   align-items: start;
 }
 
-.with-switch .project-favorite {
+.project-favorite {
   grid-column: 1 / -1;
   grid-row: 2;
+}
+
+// Wide enough to hang at the left, beside the centred pill and the hint or search under it, taking no height itself
+.large-view {
+  position: absolute;
+  z-index: 1;
+  bottom: -44px;
+  left: var(--space-2);
+}
+
+.with-pill .large-view {
+  bottom: -14px;
 }
 
 // A fixed gutter for the year stamp and one column for everything else. A grid, not a wrapping flex row:
@@ -158,6 +171,8 @@
 }
 
 .descriptions-switch {
+  // Its column can be as wide as the favorite button under it
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -205,21 +220,64 @@
   }
 }
 
-// Phones have no room for it beside a project's name, so the name keeps the full width and the switch ends the
-// pill's row
+@media (max-width: 899px), (max-height: 500px) {
+  .with-large {
+    padding-bottom: var(--space-3);
+  }
+
+  .large-view {
+    position: static;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin-top: var(--space-3);
+  }
+
+  .with-large .project-favorite {
+    grid-column: 2;
+    min-height: 44px;
+    margin: var(--space-3) 0 0;
+    // A pair with Large view beside it
+    padding: var(--space-1) var(--space-3);
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+  }
+}
+
+// Phones: the two buttons share the width, a matching pair, and the switch has no room beside a project's name, so it
+// goes under them
 @media (max-width: 750px) {
-  .with-pill.with-switch .meta-head {
+  .with-pill {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .with-pill .meta-head {
     grid-column: 1 / -1;
   }
 
-  .with-pill.with-switch .project-favorite {
-    grid-column: 1;
-    margin-left: 0;
+  .with-pill .large-view,
+  .with-large .project-favorite {
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-1);
+  }
+
+  .with-large .wide {
+    display: none;
+  }
+
+  .with-large .favorite-text {
+    text-transform: capitalize;
   }
 
   .with-pill .descriptions-switch {
-    grid-row: 2;
-    align-self: center;
+    grid-column: 1 / -1;
+    grid-row: 3;
     // Taller to tap than it looks; the negative margins keep that from growing the row
     padding: var(--space-3) 0;
     margin: 0 0 calc(-1 * var(--space-3));

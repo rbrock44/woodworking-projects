@@ -1,7 +1,8 @@
 @let project = this.project();
 @let hasName = project.name != undefined && project.name != '';
 @let desc = project.desc;
-<div class="project-meta" [class.with-pill]="this.canFavorite()" [class.with-switch]="this.descriptions() !== null">
+<div class="project-meta" [class.with-pill]="this.canFavorite()" [class.with-switch]="this.descriptions() !== null"
+  [class.with-large]="this.canViewLarge()">
   @if (hasName) {
     @let stamp = this.stampYear();
     <div class="meta-head" [class.no-stamp]="!stamp">
@@ -39,7 +40,8 @@
         [attr.aria-label]="(projectFavorite ? 'Remove the project ' : 'Add the project ') + project.name + (projectFavorite ? ' from favorites' : ' to favorites')"
         (click)="this.favoriteToggle.emit()">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-        <span aria-hidden="true">{{ projectFavorite ? 'Project favorited' : 'Favorite this project' }}</span>
+        <!-- Phones drop the .wide words to fit beside Large view; the label above always says it in full -->
+        <span class="favorite-text" aria-hidden="true">@if (projectFavorite) {<span class="wide">Project </span>favorited} @else {Favorite<span class="wide"> this project</span>}</span>
       </button>
     }
   } @else {
@@ -50,6 +52,16 @@
         <p class="meta-desc">{{ desc }}</p>
       }
     </div>
+  }
+  @if (this.canViewLarge()) {
+    <!-- The way back from the feed's All photos button -->
+    <button type="button" class="feed-button large-view" (click)="this.largeView.emit()">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linejoin="round">
+        <path d="M5 2v3h14V2M5 8h14v8H5zM5 22v-3h14v3" />
+      </svg>
+      Large view
+    </button>
   }
   @if (this.descriptions() !== null) {
     <button type="button" class="descriptions-switch" role="switch" [attr.aria-checked]="this.descriptions()"

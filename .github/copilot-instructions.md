@@ -132,7 +132,8 @@ GitHub Pages at `woodworking-projects.ryan-brock.com`. No backend.
 - Photo feed: `AppComponent` puts `.feed` on `main` and the card while a photo is shown, which drops the card and leaves
   the photos on the page's own background; wide screens then scroll `main`, phones the page. `PhotoFeedComponent` scrolls to `start`, follows
   the photo in view with an `IntersectionObserver` and emits `settled` once the scroll rests (`FEED_SETTLE_MS`), and only then
-  do the URL, title and previous/next links move, as Safari limits URL changes. Photos hold their 3:4 space before loading,
+  do the URL, title and previous/next links move, as Safari limits URL changes. `project-meta`'s
+  `Large view` button opens it from the grid. Photos hold their 3:4 space before loading,
   which that scrolling relies on
 - Home page title: CSS only, in `project-list-title.scss`. On wide screens `app-project-list` itself scrolls, on phones the
   page does; either way the title and `.search-section` are both sticky and the search bar slides over the title. Where
@@ -167,8 +168,8 @@ command palette, favorites, stats, SEO, prerendering). Keep them close:
 - Specs sit next to their source as `*.spec.ts`
 - `src/app/accessibility.spec.ts` runs axe (`axe-core`) over each kind of view; jsdom has no layout, so contrast and
   target size are left to a browser. A new view or dialog gets a case there
-- Component styles warn past 6kB (`angular.json` budgets, error at 8kB); shared looks such as `.heart-button` and
-  `.tile-heart` live in `src/styles.scss`, and a big component gets split rather than the budget raised
+- Component styles warn past 6kB (`angular.json` budgets, error at 8kB); shared looks such as `.heart-button`,
+  `.tile-heart` and `.feed-button` live in `src/styles.scss`, and a big component gets split rather than the budget raised
 - Fonts are self-hosted from fontsource packages (Fraunces and Work Sans variable, IBM Plex Mono 400/500), listed in
   `angular.json`'s `styles` and bundled into `media/`; no Google Fonts, so the content policy allows only `'self'` for
   fonts and styles

@@ -137,6 +137,8 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
 
   searchChange(term: string): void {
     this.searchTerm.set(term);
+    // The place last looked at was a place in the list before this search
+    this.currentIndex.set(0);
   }
 
   checkForIndex(indexParam: string | null): void {
@@ -164,6 +166,11 @@ export class ImagesViewerComponent implements OnInit, OnChanges, OnDestroy {
   onFeedSettled(index: number): void {
     this.currentIndex.set(index);
     this.replaceImageUrlParam(index);
+  }
+
+  /** The header's Large view button: into the feed at the photo it was last at, or the first. */
+  largeViewClick(): void {
+    this.onGridImageClick(this.currentIndex());
   }
 
   onGridImageClick(index: number): void {

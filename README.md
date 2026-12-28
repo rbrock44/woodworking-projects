@@ -35,7 +35,7 @@ This is an angular frontend, prerendered to static pages at build time (one per 
 ## How to Use
 
 - `Select Project` - Select any project (from any year or select `All` for an entire year)
-- `Select Image` - Selecting an image opens the project's photos one under the other, close to full screen, at the one selected. Scroll to see the rest; the buttons that stay at the top go back to the grid (`All photos`) or step to the previous or next photo. Each photo has its own page, so copying the address while it's in view in its project (or its year, for a photo in no project) gives a link that previews that photo
+- `Select Image` - Selecting an image opens the project's photos one under the other, close to full screen, at the one selected. Scroll to see the rest; the buttons that stay at the top go back to the grid (`All photos`, and `Large view` on the grid returns) or step to the previous or next photo. Each photo has its own page, so copying the address while it's in view in its project (or its year, for a photo in no project) gives a link that previews that photo
 - `Expanded Image` - Click a photo there to see it full screen, click again to zoom in on that spot, and once more to zoom back out
 - `Previous / Next` - Links at the bottom of a project, or of a photo in no project opened on its own, step through everything in home page order: newest year first, each year's projects and the photos listed between them, one photo at a time. Each link shows whether it leads to a project or a single photo
 - `Search` - Filter projects by name, year or description on the home page, or photos within a project

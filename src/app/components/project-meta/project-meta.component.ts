@@ -28,6 +28,9 @@ export class ProjectMetaComponent {
   /** Whether the grid's photos show their descriptions; null leaves the switch out, with nothing to switch. */
   readonly descriptions = input<boolean | null>(null);
   readonly descriptionsToggle = output<void>();
+  /** Whether to offer the way into the photo feed: not from inside it, nor with no photos to show. */
+  readonly canViewLarge = input(false);
+  readonly largeView = output<void>();
   /** The year is stamped only when it really is one: All and Favorites are groups, not years. */
   readonly stampYear = computed(() => (/^\d{4}$/.test(this.year()) ? this.year() : null));
 

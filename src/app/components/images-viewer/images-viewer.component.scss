@@ -72,9 +72,8 @@
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
   margin: 0;
-  display: flex;
-  justify-content: center;
   padding-bottom: var(--space-2);
+  text-align: center;
 }
 
 .image-search {
@@ -96,6 +95,11 @@
 @media (max-width: 750px), (max-height: 500px) {
   .image-grid {
     overflow-y: visible;
+  }
+
+  // The Large view button says as much, and tapping a photo needs no telling
+  .click-to-enlarge {
+    display: none;
   }
 
   // Columns that fill the width, three on most phones, so many photos can be looked over at once. The size slider

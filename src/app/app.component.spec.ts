@@ -1,3 +1,4 @@
+import { ImagesViewerComponent } from './components/images-viewer/images-viewer.component';
 import { SITE } from './site.config';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -503,6 +504,24 @@ describe('AppComponent', () => {
         (fixture.nativeElement.querySelector('.stats-link') as HTMLElement).click();
         fixture.detectChanges();
         expect(main.classList).not.toContain('feed');
+      });
+
+      it('should open the photos from Large view, which goes while they are open or a search finds none', async () => {
+        const { fixture, location } = await openAt('/2023');
+        const large = () => fixture.nativeElement.querySelector('.large-view') as HTMLButtonElement | null;
+        const viewer = fixture.debugElement.query(By.directive(ImagesViewerComponent)).componentInstance as ImagesViewerComponent;
+
+        viewer.searchChange('nothing like it');
+        fixture.detectChanges();
+        expect(large()).toBeNull();
+        viewer.searchChange('');
+        fixture.detectChanges();
+
+        large()!.click();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.photo-feed')).not.toBeNull();
+        expect(location.path()).toContain('image=');
+        expect(large()).toBeNull();
       });
 
       it('should go back to the project path from the feed', async () => {

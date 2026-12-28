@@ -102,9 +102,11 @@
           [isFavorite]="this.isProjectFavorite()"
           [descriptions]="this.descriptionsSwitch()"
           (descriptionsToggle)="this.gridDescriptions.toggle()"
+          [canViewLarge]="!this.shownImage() && viewer.filteredImages().length > 0"
+          (largeView)="viewer.largeViewClick()"
           (favoriteToggle)="this.toggleProjectFavorite()">
         </app-project-meta>
-        <app-images-viewer
+        <app-images-viewer #viewer
           [images]="project.images"
           [projectName]="project.name"
           [photoPlaces]="this.placesByUrl()"
